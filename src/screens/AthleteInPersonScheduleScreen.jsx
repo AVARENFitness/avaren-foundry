@@ -2,6 +2,7 @@ import '../styles/screens/calendar-shared-polish.css'
 import { useCalendarSwipe } from '../hooks/useCalendarSwipe'
 import { shiftCalendarSelectionMonth, shiftCalendarSelectionWeek } from '../lib/calendarSelectionNavigation'
 import CoachQuickPlan from '../components/CoachQuickPlan'
+import CalendarDayTimeline from '../components/CalendarDayTimeline'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarClock,
@@ -776,17 +777,50 @@ export default function AthleteInPersonScheduleScreen({
             </div>
           </div>
 
-          {selectedDayItems.length ? (
-            <div className="athlete-calendar-agenda">
-              {selectedDayItems.map(renderDayItem)}
-            </div>
-          ) : (
-            <div className="athlete-in-person-schedule-empty">
-              <CalendarDays size={28} strokeWidth={1.5} />
-              <p>Nothing scheduled.</p>
-              <span>{calendarLoadIssue ? 'Schedule could not be verified. Retry calendar.' : 'No entries saved in AVAREN for this day.'}</span>
-            </div>
-          )}
+          <CalendarDayTimeline
+            items={selectedDayItems}
+            selectedDayKey={selectedDayKey}
+            availabilityVerified={!calendarLoadIssue}
+            isLoading={calendarLoading}
+            getTitle={itemTitle}
+            getSubtitle={(item) =>
+              item.isAthletePrivateEvent || item.isCoachPrivateEvent
+                ? (item.locationName || 'Private event')
+                : item.isCoachWorkAppointment
+                  ? 'Coach session · view in Coach Hub'
+                  : 'Coach-managed appointment'
+            }
+            getKind={(item) =>
+              item.isAthletePrivateEvent || item.isCoachPrivateEvent
+                ? 'personal'
+                : item.isCoachWorkAppointment
+                  ? 'readonly'
+                  : 'training'
+            }
+            onOpenItem={(item) => {
+              if (item.isAthletePrivateEvent || item.isCoachPrivateEvent) {
+                openPrivateEventEditor(item)
+              } else if (!item.isCoachWorkAppointment) {
+                setDetailAppointment(item)
+              }
+            }}
+            onSelectOpenTime={selectedDayKey < todayKey ? undefined : (startTime) => {
+              if (isScheduleTimeInPast({
+                sessionDate: selectedDayKey,
+                startTime,
+                scheduleTimezone: DEFAULT_COACH_SCHEDULE_TIMEZONE,
+              })) {
+                appUi.toast('That time has already passed.', 'error')
+                return
+              }
+              setEditingPrivateEvent(null)
+              setEventDraft({
+                ...createAthleteCalendarEventDraft(selectedDayKey),
+                startTime,
+              })
+              setShowEventComposer(true)
+            }}
+          />
         </section>
       ) : null}
 
