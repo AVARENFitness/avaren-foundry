@@ -413,7 +413,7 @@ describe('CoachSessionCalendar usability', () => {
       expect(screen.getByText(/Admin block/i)).toBeInTheDocument()
     })
 
-    expect(screen.getByText('Private')).toBeInTheDocument()
+    expect(screen.getByTestId('coach-private-calendar-event')).toHaveClass('avaren-day-timeline-event--personal')
     expect(screen.getAllByTestId('coach-appointment-card')).toHaveLength(2)
     expect(screen.getByTestId('coach-private-calendar-event')).toBeInTheDocument()
   })
