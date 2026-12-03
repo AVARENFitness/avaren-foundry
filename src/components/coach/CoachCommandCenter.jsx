@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarRange,
   ChevronRight,
@@ -26,6 +26,7 @@ import {
 } from '../../lib/coachAttention'
 import { countActiveBusinessClients } from '../../lib/coachBusinessClient'
 import { filterPendingCoachHubAppointments } from '../../lib/coachHubAppointments'
+import { dateKey } from '../../lib/appointmentScheduling'
 import { isLeadFollowUpDue } from '../../lib/coachLead'
 import {
   countActiveClientsWithLowPasses,
@@ -54,7 +55,7 @@ const ROSTER_FILTER_OPTIONS = [
 const upcomingRangeEnd = () => {
   const end = new Date()
   end.setDate(end.getDate() + 90)
-  return end.toISOString().slice(0, 10)
+  return dateKey(end)
 }
 
 export default function CoachCommandCenter({
@@ -96,15 +97,21 @@ export default function CoachCommandCenter({
   const [lastCompletedByBusinessClientId, setLastCompletedByBusinessClientId] =
     useState({})
   const [loadedTodaySessions, setLoadedTodaySessions] = useState([])
+  const [scheduleLoadIssue, setScheduleLoadIssue] = useState('')
+  const scheduleRequestVersionRef = useRef(0)
   const upcomingByBusinessClientId = useMemo(
     () => buildUpcomingSessionsByBusinessClientId(filterPendingCoachHubAppointments(loadedUpcomingSessions, new Date(now)), new Date(now)),
     [loadedUpcomingSessions, now],
   )
+  // Day totals should include sessions already completed or missed today.
+  // Pending-only counts are for upcoming actions, never the day's total.
   const todaySessions = useMemo(
     () => filterPendingCoachHubAppointments(loadedTodaySessions, new Date(now)),
     [loadedTodaySessions, now],
   )
-  const todaySessionCount = todaySessions.length
+  const todaySessionCount = loadedTodaySessions.filter(
+    (item) => item.status !== 'cancelled',
+  ).length
 
   const hero = portfolio?.hero
   const passSummaryByBusinessClientId = useMemo(
@@ -173,59 +180,55 @@ export default function CoachCommandCenter({
   )
 
   const loadUpcomingSessions = useCallback(async () => {
-    try {
-      const today = new Date().toISOString().slice(0, 10)
-      const past = new Date()
-      past.setDate(past.getDate() - 14)
-      const pastKey = past.toISOString().slice(0, 10)
-      const cadenceLookback = new Date()
-      cadenceLookback.setDate(cadenceLookback.getDate() - 90)
-      const cadenceKey = cadenceLookback.toISOString().slice(0, 10)
-      const [upcomingRows, recentRows, cadenceRows, todayRows] = await Promise.all([
-        coachBackend.listScheduledSessions({
-          startDate: today,
-          endDate: upcomingRangeEnd(),
-        }),
-        coachBackend.listScheduledSessions({
-          startDate: pastKey,
-          endDate: today,
-        }),
-        coachBackend.listScheduledSessions({
-          startDate: cadenceKey,
-          endDate: today,
-        }),
-        coachBackend.listScheduledSessions({
-          startDate: today,
-          endDate: today,
-        }),
-      ])
-      const normalizedUpcoming = sortScheduledSessions(
-        (upcomingRows ?? []).map(normalizeScheduledSession).filter(Boolean),
-      )
-      const normalizedRecent = sortScheduledSessions(
-        (recentRows ?? []).map(normalizeScheduledSession).filter(Boolean),
-      )
-      const normalizedCadence = sortScheduledSessions(
-        (cadenceRows ?? []).map(normalizeScheduledSession).filter(Boolean),
-      )
-      setLoadedUpcomingSessions(normalizedUpcoming)
+    const requestVersion = ++scheduleRequestVersionRef.current
+    const isCurrent = () => scheduleRequestVersionRef.current === requestVersion
+
+    const current = new Date()
+    const today = dateKey(current)
+    const past = new Date(current)
+    past.setDate(past.getDate() - 14)
+    const cadenceLookback = new Date(current)
+    cadenceLookback.setDate(cadenceLookback.getDate() - 90)
+    const requests = [
+      { startDate: today, endDate: upcomingRangeEnd() },
+      { startDate: dateKey(past), endDate: today },
+      { startDate: dateKey(cadenceLookback), endDate: today },
+      { startDate: today, endDate: today },
+    ]
+
+    // Each source is independently useful. Never erase known appointments
+    // because an ancillary lookback or cadence query failed.
+    const results = await Promise.allSettled(
+      requests.map((range) => coachBackend.listScheduledSessions(range)),
+    )
+    if (!isCurrent()) return
+
+    const normalized = results.map((result) => (
+      result.status === 'fulfilled'
+        ? sortScheduledSessions(
+            (result.value ?? []).map(normalizeScheduledSession).filter(Boolean),
+          )
+        : null
+    ))
+
+    if (normalized[0]) setLoadedUpcomingSessions(normalized[0])
+    if (normalized[1]) {
       setRecentMissedByBusinessClientId(
-        buildRecentMissedByBusinessClientId(normalizedRecent),
+        buildRecentMissedByBusinessClientId(normalized[1]),
       )
-      setLastCompletedByBusinessClientId(
-        buildLastCompletedByBusinessClientId(normalizedCadence),
-      )
-      const normalizedToday = sortScheduledSessions(
-        (todayRows ?? []).map(normalizeScheduledSession).filter(Boolean),
-      )
-      setLoadedTodaySessions(normalizedToday)
-      setNow(Date.now())
-    } catch {
-      setLoadedUpcomingSessions([])
-      setRecentMissedByBusinessClientId({})
-      setLastCompletedByBusinessClientId({})
-      setLoadedTodaySessions([])
     }
+    if (normalized[2]) {
+      setLastCompletedByBusinessClientId(
+        buildLastCompletedByBusinessClientId(normalized[2]),
+      )
+    }
+    if (normalized[3]) setLoadedTodaySessions(normalized[3])
+    setNow(Date.now())
+    setScheduleLoadIssue(
+      results.some((result) => result.status === 'rejected')
+        ? 'Some schedule details could not refresh. Previous appointments are retained; retry to verify today’s schedule.'
+        : '',
+    )
   }, [])
 
   useEffect(() => {
@@ -342,6 +345,14 @@ export default function CoachCommandCenter({
           {!rosterOnly && portfolioError ? (
             <p className="coach-hub-notice">{portfolioError}</p>
           ) : null}
+          {!rosterOnly && scheduleLoadIssue ? (
+            <div className="coach-hub-notice coach-hub-notice--schedule" role="alert">
+              <span>{scheduleLoadIssue}</span>
+              <button type="button" onClick={() => void loadUpcomingSessions()}>
+                Retry schedule
+              </button>
+            </div>
+          ) : null
 
           {!rosterOnly ? (
             <>
