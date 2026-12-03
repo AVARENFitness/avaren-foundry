@@ -1,3 +1,4 @@
+import '../styles/screens/core-flow-polish.css'
 import {
   Bookmark,
   BookmarkCheck,
