@@ -54,19 +54,21 @@ export function useAuthSession({
       return
     }
 
+    let authEventReceived = false
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) console.error('Unable to restore session:', error)
       // Initial restoration should never reset the visible workout screen.
       const restoredSession = data?.session ?? null
-      if (restoredSession?.user?.id && !authenticatedUserIdRef.current) {
-        authenticatedUserIdRef.current = restoredSession.user.id
+      if (!authEventReceived) {
+        authenticatedUserIdRef.current = restoredSession?.user?.id ?? null
+        setSession(restoredSession)
       }
-      setSession((current) => current ?? restoredSession)
       setAuthLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, nextSession) => {
+        authEventReceived = true
         const previousUserId = authenticatedUserIdRef.current
         const nextUserId = nextSession?.user?.id ?? null
         authenticatedUserIdRef.current = nextUserId
