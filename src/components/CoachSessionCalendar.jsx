@@ -1275,7 +1275,15 @@ export default function CoachSessionCalendar({
         <section className="avaren-calendar-inline-agenda" aria-label="Selected day appointments">
           <div className="avaren-calendar-inline-heading">
             <strong>{formatCoachCalendarDayHeading(selectedDayKey)}</strong>
-            <span>{selectedCalendarItems.length} item{selectedCalendarItems.length === 1 ? '' : 's'}</span>
+            <div className="avaren-calendar-day-actions">
+              <span>{selectedCalendarItems.length} item{selectedCalendarItems.length === 1 ? '' : 's'}</span>
+              <button type="button" className="avaren-calendar-day-create" onClick={openScheduleComposer} aria-label="Schedule training on selected day">
+                <Plus size={16} aria-hidden="true" /> Training
+              </button>
+              <button type="button" className="avaren-calendar-day-create avaren-calendar-day-create--subtle" onClick={openPrivateEventComposer} aria-label="Add private event on selected day">
+                <Plus size={16} aria-hidden="true" /> Personal
+              </button>
+            </div>
           </div>
           {!calendarLoadIssue ? (
             <p className="coach-calendar-availability-inline">
@@ -1298,7 +1306,15 @@ export default function CoachSessionCalendar({
               className="coach-calendar-today-control"
               onClick={openScheduleComposer}
             >
-              <Plus size={16} aria-hidden="true" /> Schedule
+              <Plus size={16} aria-hidden="true" /> Training
+            </button>
+            <button
+              type="button"
+              className="avaren-calendar-day-create avaren-calendar-day-create--subtle"
+              onClick={openPrivateEventComposer}
+              aria-label="Add personal event to selected day"
+            >
+              <Plus size={16} aria-hidden="true" /> Personal
             </button>
           </header>
 
