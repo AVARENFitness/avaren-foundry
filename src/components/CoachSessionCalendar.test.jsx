@@ -208,11 +208,11 @@ describe('CoachSessionCalendar usability', () => {
     render(<CoachSessionCalendar clients={[jake, sarah]} assignments={[]} />)
 
     await waitFor(() => {
-      expect(screen.getByRole('region', { name: 'Time gaps in your AVAREN calendar' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Daily time schedule' })).toBeInTheDocument()
     })
     expect(screen.getByTestId('coach-calendar-view-day')).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('Day at a glance')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /schedule in unbooked gap/i }).length).toBeGreaterThan(0)
+    expect(screen.getByTestId('avaren-day-timeline')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /add event at/i }).length).toBeGreaterThan(0)
   })
 
   it('opens week view in one tap and shows a seven-day schedule board', async () => {
