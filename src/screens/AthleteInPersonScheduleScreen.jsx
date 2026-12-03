@@ -749,7 +749,12 @@ export default function AthleteInPersonScheduleScreen({
         <section className="avaren-calendar-inline-agenda" aria-label="Selected day appointments">
           <div className="avaren-calendar-inline-heading">
             <strong>{formatCoachCalendarDayHeading(selectedDayKey)}</strong>
-            <span>{selectedDayItems.length} item{selectedDayItems.length === 1 ? '' : 's'}</span>
+            <div className="avaren-calendar-day-actions">
+              <span>{selectedDayItems.length} item{selectedDayItems.length === 1 ? '' : 's'}</span>
+              <button type="button" className="avaren-calendar-day-create" onClick={openAddEvent} aria-label="Add an event to selected day">
+                <Plus size={16} aria-hidden="true" /> Add event
+              </button>
+            </div>
           </div>
           {selectedDayItems.length ? <div className="athlete-calendar-agenda">{selectedDayItems.map(renderDayItem)}</div>
             : <p className="avaren-calendar-inline-empty">Nothing scheduled for this day.</p>}
@@ -763,7 +768,12 @@ export default function AthleteInPersonScheduleScreen({
               <span className="eyebrow">DAY</span>
               <h2>{dayHeading}</h2>
             </div>
-            <small>{selectedDayItems.length ? `${selectedDayItems.length} item${selectedDayItems.length === 1 ? '' : 's'}` : calendarLoadIssue ? 'Unverified' : 'No entries'}</small>
+            <div className="avaren-calendar-day-actions">
+              <small>{selectedDayItems.length ? `${selectedDayItems.length} item${selectedDayItems.length === 1 ? '' : 's'}` : calendarLoadIssue ? 'Unverified' : 'No entries'}</small>
+              <button type="button" className="avaren-calendar-day-create" onClick={openAddEvent} aria-label="Add event on this day">
+                <Plus size={16} aria-hidden="true" /> Add event
+              </button>
+            </div>
           </div>
 
           {selectedDayItems.length ? (
