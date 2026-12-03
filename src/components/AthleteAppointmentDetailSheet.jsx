@@ -73,12 +73,18 @@ export default function AthleteAppointmentDetailSheet({
 
   if (!isOpen) return null
 
+  const requestClose = () => {
+    if (updating) return
+    onClose?.()
+  }
+
   const handleEscape = () => {
+    if (updating) return
     if (view === HANDOFF_VIEW.CONFLICT || view === HANDOFF_VIEW.ERROR) {
       setView(HANDOFF_VIEW.DETAIL)
       return
     }
-    onClose?.()
+    requestClose()
   }
 
   const handleRsvpConfirm = async () => {
@@ -233,7 +239,7 @@ export default function AthleteAppointmentDetailSheet({
   return (
     <AppUiBackdrop
       open={isOpen}
-      onClose={onClose}
+      onClose={updating ? undefined : requestClose}
       onEscape={handleEscape}
       className="athlete-appointment-detail-backdrop"
     >
@@ -266,7 +272,7 @@ export default function AthleteAppointmentDetailSheet({
               </>
             )}
           </div>
-          <AppUiCloseButton onClick={onClose} />
+          <AppUiCloseButton onClick={requestClose} disabled={updating} />
         </header>
 
         {view === HANDOFF_VIEW.DETAIL ? (
@@ -410,7 +416,7 @@ export default function AthleteAppointmentDetailSheet({
               <button
                 type="button"
                 className="gold-button machined athlete-appointment-confirm-button"
-                onClick={onClose}
+                onClick={requestClose}
               >
                 Done
               </button>
