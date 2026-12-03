@@ -166,6 +166,7 @@ export default function CoachScheduleSessionSheet({
   }
 
   const handleSubmit = () => {
+    if (submitting) return
     if (
       isScheduleTimeInPast({
         sessionDate: draft.sessionDate,
@@ -711,7 +712,8 @@ export default function CoachScheduleSessionSheet({
           <button
             type="button"
             className="coach-schedule-cancel-button"
-            onClick={onClose}
+            onClick={requestClose}
+            disabled={submitting}
           >
             Cancel
           </button>
