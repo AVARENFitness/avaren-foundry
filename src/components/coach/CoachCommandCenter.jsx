@@ -352,7 +352,7 @@ export default function CoachCommandCenter({
                 Retry schedule
               </button>
             </div>
-          ) : null
+          ) : null}
 
           {!rosterOnly ? (
             <>
