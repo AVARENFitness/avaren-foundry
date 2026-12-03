@@ -204,6 +204,38 @@ describe('AthleteAppointmentDetailSheet schedule conflict handoff', () => {
     expect(onUpdated).toHaveBeenCalled()
   })
 
+  it('keeps the detail open during an in-flight RSVP update', async () => {
+    let resolveUpdate
+    coachBackend.updateSessionRsvp.mockImplementationOnce(() =>
+      new Promise((resolve) => { resolveUpdate = resolve }),
+    )
+    const onClose = vi.fn()
+    render(<AthleteAppointmentDetailSheet appointment={appointment} open onClose={onClose} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    await waitFor(() => expect(coachBackend.updateSessionRsvp).toHaveBeenCalled())
+    const closeButton = screen.getByRole('button', { name: 'Close' })
+    expect(closeButton).toBeDisabled()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(document.querySelector('.athlete-appointment-detail-backdrop'))
+    expect(onClose).not.toHaveBeenCalled()
+
+    resolveUpdate({
+      ok: true,
+      session: {
+        id: 'appt-1',
+        status: 'scheduled',
+        rsvp_status: RSVP_STATUS.CONFIRMED,
+        session_date: '2026-08-12',
+        start_time: '09:00:00',
+        schedule_timezone: 'America/New_York',
+      },
+    })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Close' })).not.toBeDisabled())
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('renders confirmed state without a Confirm CTA when already confirmed', () => {
     render(
       <AthleteAppointmentDetailSheet

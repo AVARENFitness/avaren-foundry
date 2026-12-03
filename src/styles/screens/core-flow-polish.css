@@ -1,0 +1,244 @@
+/* AVAREN OS · coaching and athlete core flows.
+   Restrained visual hierarchy, generous touch targets and reliable mobile sheets.
+   No data-layer or navigation overrides. */
+
+.coach-client-profile-shell {
+  gap: 18px;
+}
+.coach-client-profile-shell-header {
+  gap: 14px;
+}
+.coach-client-profile-header h1 {
+  margin-block: 4px 2px;
+  font-size: clamp(28px, 6.5vw, 42px);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.coach-client-profile-header > p,
+.coach-client-profile-header > small {
+  margin-block: 3px;
+  color: #aca69d;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.coach-client-profile-section-nav {
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid rgba(246, 242, 233, .08);
+  border-radius: 18px;
+  background: rgba(255,255,255,.018);
+}
+.coach-client-profile-section-nav button {
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  touch-action: manipulation;
+}
+.coach-client-profile-section-nav button.active {
+  border-color: rgba(193, 170, 121, .18);
+  background: rgba(193, 170, 121, .12);
+  color: #ead5a6;
+}
+.coach-client-profile-more-row {
+  gap: 7px;
+  padding-block: 4px;
+}
+.coach-client-profile-more-row button {
+  min-height: 42px;
+  border-radius: 13px;
+  padding: 7px 12px;
+  touch-action: manipulation;
+}
+.coach-client-profile-shell-body {
+  min-width: 0;
+}
+.coach-client-profile-shell button:focus-visible {
+  outline: 2px solid #dec58c;
+  outline-offset: 2px;
+}
+
+.coach-schedule-session-sheet,
+.athlete-appointment-detail-sheet,
+.coach-session-detail-sheet {
+  border-color: rgba(246, 242, 233, .1);
+  background: #12161b;
+  box-shadow: 0 18px 52px rgba(0, 0, 0, .3);
+}
+.coach-schedule-session-sheet-header,
+.athlete-appointment-detail-header,
+.coach-session-detail-sheet > header {
+  gap: 12px;
+  border-bottom: 1px solid rgba(246, 242, 233, .055);
+}
+.coach-schedule-session-sheet-header h2,
+.athlete-appointment-detail-titleblock h2,
+.coach-session-detail-sheet > header h2 {
+  letter-spacing: -.035em;
+  line-height: 1.18;
+}
+.coach-schedule-session-sheet-body {
+  gap: 15px;
+  overscroll-behavior-y: contain;
+  scroll-padding-bottom: 18px;
+}
+.coach-schedule-control,
+.coach-field-input,
+.coach-schedule-session-sheet input,
+.coach-schedule-session-sheet select,
+.athlete-appointment-detail-sheet input,
+.athlete-appointment-detail-sheet select {
+  font-size: 16px;
+  border-color: rgba(246, 242, 233, .115);
+  border-radius: 13px;
+}
+.coach-schedule-segmented {
+  border-color: rgba(246, 242, 233, .08);
+  border-radius: 16px;
+  background: rgba(255,255,255,.027);
+}
+.coach-schedule-segment {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.coach-schedule-segment.active {
+  box-shadow: none;
+  background: rgba(193, 170, 121, .12);
+}
+.coach-schedule-session-sheet-footer {
+  border-top: 1px solid rgba(246, 242, 233, .08);
+  background: #12161b;
+}
+.coach-schedule-session-sheet button:focus-visible,
+.athlete-appointment-detail-sheet button:focus-visible,
+.coach-session-detail-sheet button:focus-visible {
+  outline: 2px solid #e1c88e;
+  outline-offset: 2px;
+}
+.coach-schedule-session-sheet button:disabled,
+.athlete-appointment-detail-sheet button:disabled,
+.coach-session-detail-sheet button:disabled {
+  cursor: not-allowed;
+}
+.coach-session-detail-status-grid {
+  border-radius: 15px;
+  border-color: rgba(246, 242, 233, .09);
+  background: rgba(255,255,255,.018);
+}
+.coach-session-detail-sheet button,
+.athlete-appointment-detail-sheet button {
+  touch-action: manipulation;
+}
+
+/* Athlete sessions: flatter hierarchy, compact nutrient choices and a
+   readable workout summary without extra decorative card shadows. */
+.focus-mode .lift-session-overview {
+  border-color: rgba(246, 242, 233, .095);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.focus-mode .focus-exercise,
+.focus-mode .superset-focus {
+  border-color: rgba(246, 242, 233, .08);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.focus-mode .focus-set-card {
+  border-radius: 16px;
+  box-shadow: none;
+}
+.focus-mode .focus-set-card.current {
+  border-color: rgba(193, 170, 121, .34);
+}
+.focus-mode .focus-finish-bar {
+  border-color: rgba(246, 242, 233, .08);
+  background: rgba(17, 20, 23, .96);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.focus-mode button:focus-visible {
+  outline: 2px solid #e1c88e;
+  outline-offset: 2px;
+}
+
+.nutrition-screen .nutrition-screen-header {
+  gap: 12px;
+}
+.nutrition-screen .nutrition-screen-header h1 {
+  font-size: clamp(27px, 6vw, 38px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+.nutrition-screen .nutrition-tabs {
+  gap: 4px;
+  padding: 3px;
+  border-radius: 17px;
+  border-color: rgba(246, 242, 233, .09);
+  background: rgba(255,255,255,.02);
+}
+.nutrition-screen .nutrition-tabs button {
+  min-height: 44px;
+  border-radius: 13px;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+.nutrition-screen .nutrition-tabs button.active {
+  box-shadow: none;
+}
+.nutrition-screen .nutrition-quick-log-launcher {
+  border-color: rgba(246, 242, 233, .085);
+  border-radius: 19px;
+  box-shadow: none;
+}
+.nutrition-food-sheet {
+  border-color: rgba(246, 242, 233, .1);
+  border-radius: 22px 22px 0 0;
+  background: #14181c;
+  box-shadow: 0 18px 52px rgba(0, 0, 0, .25);
+}
+.nutrition-food-sheet input,
+.nutrition-food-sheet select,
+.nutrition-food-sheet textarea {
+  font-size: 16px;
+}
+.nutrition-screen button:focus-visible,
+.nutrition-food-sheet button:focus-visible {
+  outline: 2px solid #e1c88e;
+  outline-offset: 2px;
+}
+@media (max-width: 620px) {
+  .coach-schedule-session-sheet {
+    width: 100%;
+    max-height: min(92dvh, 880px);
+    border-radius: 22px 22px 0 0;
+  }
+  .coach-schedule-session-sheet-header {
+    padding: 15px 16px;
+  }
+  .coach-schedule-session-sheet-body {
+    padding: 4px 16px 18px;
+  }
+  .coach-schedule-session-sheet-footer {
+    gap: 8px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .coach-client-profile-section-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .coach-client-profile-section-nav button {
+    padding: 8px 3px;
+    font-size: 11px;
+  }
+  .nutrition-screen .nutrition-tabs button { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-schedule-session-sheet,
+  .nutrition-food-sheet {
+    animation: none;
+    transition: none;
+  }
+}

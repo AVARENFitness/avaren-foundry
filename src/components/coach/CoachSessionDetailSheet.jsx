@@ -1,3 +1,4 @@
+import '../../styles/screens/core-flow-polish.css'
 import { Clock3, Dumbbell, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import AppUiCloseButton from '../ui/AppUiCloseButton'

@@ -1,3 +1,4 @@
+import '../styles/screens/core-flow-polish.css'
 import { Clock3, Dumbbell, MoreHorizontal, Pause, Play, RefreshCw, RotateCcw, StickyNote, TimerReset, X, LogOut } from 'lucide-react'
 import FocusExercise from '../components/FocusExercise'
 import FreeformCardioLog from '../components/FreeformCardioLog'

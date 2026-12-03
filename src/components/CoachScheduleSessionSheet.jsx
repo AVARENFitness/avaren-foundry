@@ -1,3 +1,4 @@
+import '../styles/screens/core-flow-polish.css'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
@@ -55,8 +56,6 @@ export default function CoachScheduleSessionSheet({
 }) {
   const titleId = useId()
   const panelRef = useRef(null)
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
   const dateInputRef = useRef(null)
   const [timeError, setTimeError] = useState('')
   const [openMenu, setOpenMenu] = useState(null)
@@ -102,17 +101,8 @@ export default function CoachScheduleSessionSheet({
   useEffect(() => {
     if (!open) return undefined
 
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setOpenMenu(null)
-        onCloseRef.current?.()
-      }
-    }
-
     const closeMenuOnScroll = () => setOpenMenu(null)
 
-    window.addEventListener('keydown', onKeyDown)
     panelRef.current?.addEventListener('scroll', closeMenuOnScroll)
     panelRef.current?.scrollTo?.(0, 0)
     setTimeError('')
@@ -121,7 +111,6 @@ export default function CoachScheduleSessionSheet({
     setShowMoreOptions(Boolean(draft.recurrence?.enabled))
 
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
       panelRef.current?.removeEventListener('scroll', closeMenuOnScroll)
     }
   }, [open])
@@ -170,7 +159,14 @@ export default function CoachScheduleSessionSheet({
     setOpenMenu((current) => (current === menuId ? null : menuId))
   }
 
+  const requestClose = () => {
+    if (submitting) return
+    setOpenMenu(null)
+    onClose?.()
+  }
+
   const handleSubmit = () => {
+    if (submitting) return
     if (
       isScheduleTimeInPast({
         sessionDate: draft.sessionDate,
@@ -189,12 +185,9 @@ export default function CoachScheduleSessionSheet({
   return (
     <AppUiBackdrop
       open={open}
-      onClose={submitting ? undefined : onClose}
+      onClose={submitting ? undefined : requestClose}
       className="coach-schedule-session-backdrop"
-      onEscape={() => {
-        setOpenMenu(null)
-        onClose?.()
-      }}
+      onEscape={requestClose}
     >
       <section
         ref={panelRef}
@@ -209,7 +202,7 @@ export default function CoachScheduleSessionSheet({
           <div>
             <h2 id={titleId}>Personal training</h2>
           </div>
-          <AppUiCloseButton onClick={onClose} />
+          <AppUiCloseButton onClick={requestClose} disabled={submitting} />
         </header>
 
         <div className="coach-schedule-session-sheet-body">
@@ -719,7 +712,8 @@ export default function CoachScheduleSessionSheet({
           <button
             type="button"
             className="coach-schedule-cancel-button"
-            onClick={onClose}
+            onClick={requestClose}
+            disabled={submitting}
           >
             Cancel
           </button>
