@@ -12,6 +12,7 @@ import { coachBackend } from '../lib/coachBackend'
 import { flushWorkoutCompletionSideEffects } from '../lib/workoutCompletionSideEffects'
 import { loadState, normalizeAppState, saveState } from '../lib/storage'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { shouldResetNavigationForAuthEvent } from '../lib/authNavigationPolicy'
 
 const flushCompletionSideEffects = (athleteId) =>
   flushWorkoutCompletionSideEffects(athleteId, {
@@ -43,6 +44,7 @@ export function useAuthSession({
   )
 
   const hydratedUserId = useRef(null)
+  const authenticatedUserIdRef = useRef(null)
   const cloudSaveTimer = useRef(null)
   const latestStateRef = useRef(state)
 
@@ -54,20 +56,32 @@ export function useAuthSession({
 
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) console.error('Unable to restore session:', error)
-      setSession(data?.session ?? null)
+      // Initial restoration should never reset the visible workout screen.
+      const restoredSession = data?.session ?? null
+      if (restoredSession?.user?.id && !authenticatedUserIdRef.current) {
+        authenticatedUserIdRef.current = restoredSession.user.id
+      }
+      setSession((current) => current ?? restoredSession)
       setAuthLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
+      (event, nextSession) => {
+        const previousUserId = authenticatedUserIdRef.current
+        const nextUserId = nextSession?.user?.id ?? null
+        authenticatedUserIdRef.current = nextUserId
         setSession(nextSession)
         setAuthLoading(false)
 
-        if (nextSession) {
+        if (shouldResetNavigationForAuthEvent({
+          event,
+          previousUserId,
+          nextUserId,
+        })) {
           onAuthenticated?.()
         }
 
-        if (!nextSession) {
+        if (!nextSession && (event === 'SIGNED_OUT' || previousUserId)) {
           hydratedUserId.current = null
           setCloudReady(false)
           onSignedOut?.()
