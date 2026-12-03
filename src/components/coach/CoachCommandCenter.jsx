@@ -199,7 +199,7 @@ export default function CoachCommandCenter({
     // Each source is independently useful. Never erase known appointments
     // because an ancillary lookback or cadence query failed.
     const results = await Promise.allSettled(
-      requests.map((range) => coachBackend.listScheduledSessions(range)),
+      requests.map((range) => Promise.resolve().then(() => coachBackend.listScheduledSessions(range))),
     )
     if (!isCurrent()) return
 
