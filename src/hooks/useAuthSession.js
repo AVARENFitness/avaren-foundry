@@ -105,6 +105,35 @@ export function useAuthSession({
 
   useEffect(() => {
     const userId = session?.user?.id
+    if (!userId || !cloudReady) return
+
+    // Mobile browsers may suspend a tab immediately when the phone locks.
+    // Persist the current workout locally before iOS freezes pending work.
+    const persistOnSuspend = () => {
+      if (document.visibilityState !== 'hidden') return
+      try {
+        saveState(latestStateRef.current, userId)
+      } catch (error) {
+        console.error('Could not checkpoint active workout on suspend:', error)
+      }
+    }
+    const persistOnPageHide = () => {
+      try {
+        saveState(latestStateRef.current, userId)
+      } catch (error) {
+        console.error('Could not checkpoint active workout on page hide:', error)
+      }
+    }
+    document.addEventListener('visibilitychange', persistOnSuspend)
+    window.addEventListener('pagehide', persistOnPageHide)
+    return () => {
+      document.removeEventListener('visibilitychange', persistOnSuspend)
+      window.removeEventListener('pagehide', persistOnPageHide)
+    }
+  }, [session?.user?.id, cloudReady])
+
+  useEffect(() => {
+    const userId = session?.user?.id
     if (!userId || hydratedUserId.current === userId) return
 
     let cancelled = false
