@@ -493,7 +493,9 @@ function App() {
   sessionBridgeRef.current.setScreen = setScreen
 
   useEffect(() => {
-    if (authLoading || coachAccessLoading || !session?.user?.id) return
+    // Wait until local/cloud workout hydration completes before restoring a
+    // saved coach mode. An active workout always takes precedence on reload.
+    if (authLoading || coachAccessLoading || !cloudReady || !session?.user?.id) return
     if (modeRestoreRef.current) return
     if (showOnboarding) return
 
@@ -512,6 +514,7 @@ function App() {
   }, [
     authLoading,
     coachAccessLoading,
+    cloudReady,
     session,
     coachAuthorized,
     showOnboarding,
