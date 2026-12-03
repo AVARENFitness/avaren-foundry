@@ -235,6 +235,28 @@ describe('CoachScheduleSessionSheet', () => {
     )
   })
 
+  it('closes exactly once on Escape when idle and does not dismiss an in-flight booking', () => {
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <CoachScheduleSessionSheet
+        open clients={baseClients} draft={baseDraft}
+        onClose={onClose} onSubmit={vi.fn()} />,
+    )
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    onClose.mockClear()
+    rerender(
+      <CoachScheduleSessionSheet
+        open submitting clients={baseClients} draft={baseDraft}
+        onClose={onClose} onSubmit={vi.fn()} />,
+    )
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
+    expect(screen.getByRole('button', { name: /^close$/i })).toBeDisabled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('does not render when closed', () => {
     render(
       <CoachScheduleSessionSheet
