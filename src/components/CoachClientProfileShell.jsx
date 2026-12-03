@@ -1,3 +1,4 @@
+import '../styles/screens/core-flow-polish.css'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
