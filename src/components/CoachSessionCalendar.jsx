@@ -1357,6 +1357,11 @@ export default function CoachSessionCalendar({
                   ? 'cancelled'
                   : 'training'
             }
+            getTestId={(item) =>
+              item.isCoachPrivateEvent || item.isAthletePrivateEvent
+                ? 'coach-private-calendar-event'
+                : 'coach-appointment-card'
+            }
             onOpenItem={(item) => {
               if (item.isCoachPrivateEvent || item.isAthletePrivateEvent) {
                 openPrivateEventEditor(item)
