@@ -1319,51 +1319,11 @@ export default function CoachSessionCalendar({
             </button>
           </header>
 
-          <section className="coach-calendar-availability" aria-label="Time gaps in your AVAREN calendar">
-            <div className="coach-calendar-availability-heading">
-              <div>
-                <strong>Day at a glance</strong>
-                <small>{selectedDayAvailability.windowLabel} · {selectedTrainingCount} training · {selectedEventCount} personal / other</small>
-              </div>
-              <span>{selectedDayAvailability.occupiedMinutes} min booked</span>
-            </div>
-            {calendarLoadIssue ? (
-              <p className="coach-calendar-availability-caution">
-                Availability is unverified while calendar data is unavailable.
-              </p>
-            ) : selectedDayAvailability.gaps.length ? (
-              <div className="coach-calendar-availability-gaps">
-                {selectedDayAvailability.gaps.map((gap) => (
-                  <button
-                    type="button"
-                    key={gap.startTime}
-                    className="coach-calendar-availability-gap"
-                    aria-label={`Schedule in unbooked gap starting ${formatTime12Hour(gap.startTime)}`}
-                    onClick={() => {
-                      setDraft((current) => ({
-                        ...current,
-                        sessionDate: selectedDayKey,
-                        startTime: gap.startTime,
-                        durationMinutes: String(
-                          Math.min(Number(current.durationMinutes) || 60, gap.durationMinutes),
-                        ),
-                      }))
-                      setShowComposer(true)
-                    }}
-                  >
-                    <span>{formatTime12Hour(gap.startTime)} – {formatTime12Hour(gap.endTime)}</span>
-                    <small>{Math.floor(gap.durationMinutes / 60)}h {gap.durationMinutes % 60 ? `${gap.durationMinutes % 60}m` : ''} unbooked</small>
-                    <Plus size={16} aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="coach-calendar-availability-caution">{selectedDayKey < todayKey ? 'Past dates are not offered for booking.' : 'No 30-minute unbooked gaps remain in this calendar window.'}</p>
-            )}
-            <small className="coach-calendar-availability-note">
-              Only future gaps can be booked. Unbooked means no overlapping AVAREN entry, not confirmed working hours or outside-calendar availability.
-            </small>
-          </section>
+          <div className="avaren-calendar-compact-day-status" role="status">
+            <span>{selectedTrainingCount} training · {selectedEventCount} personal</span>
+            <span>{selectedDayAvailability.occupiedMinutes} min booked</span>
+            {calendarLoadIssue ? <strong>Availability unverified — retry calendar</strong> : null}
+          </div>
 
           {viewMode === COACH_CALENDAR_VIEW.DAY &&
           agendaDayKey === todayKey &&
