@@ -787,7 +787,7 @@ export default function AthleteInPersonScheduleScreen({
               item.isAthletePrivateEvent || item.isCoachPrivateEvent
                 ? (item.locationName || 'Private event')
                 : item.isCoachWorkAppointment
-                  ? 'Coach session · view in Coach Hub'
+                  ? 'Coach Hub appointment · read-only here'
                   : 'Coach-managed appointment'
             }
             getKind={(item) =>
