@@ -18,6 +18,7 @@ export default function CalendarDayTimeline({
   getTitle,
   getSubtitle,
   getKind,
+  getTestId,
   onOpenItem,
   onSelectOpenTime,
   selectedDayKey,
@@ -78,6 +79,7 @@ export default function CalendarDayTimeline({
                 <Element
                   key={`${kind}:${item.id ?? index}`}
                   type={interactive ? 'button' : undefined}
+                  data-testid={getTestId?.(item)}
                   className={`avaren-day-timeline-event avaren-day-timeline-event--${kind}${(end - start) <= 35 ? ' is-short' : ''}`}
                   style={{
                     top: `calc(${topPercent}% + 2px)`,
