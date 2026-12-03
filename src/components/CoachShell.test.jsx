@@ -17,6 +17,11 @@ describe('CoachShell mobile layout', () => {
 
     expect(document.body.classList.contains('coach-mode-active')).toBe(true)
     expect(screen.getByRole('button', { name: /^Build$/i })).toBeInTheDocument()
+    const navigation = screen.getByRole('navigation', { name: 'Coach primary navigation' })
+    expect(navigation).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Today$/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: /^Clients$/i })).not.toHaveAttribute('aria-current')
+
     expect(screen.getByRole('button', { name: /Athlete App/i })).toBeVisible()
 
     unmount()

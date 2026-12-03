@@ -1,3 +1,4 @@
+import '../styles/screens/hub-experience-refinement.css'
 import { useEffect, useRef } from 'react'
 import {
   CalendarDays,
@@ -87,7 +88,7 @@ export default function CoachShell({
       </main>
 
       {!profileMode && (
-        <nav className="coach-shell-nav">
+        <nav className="coach-shell-nav" aria-label="Coach primary navigation">
           {tabs.map(
             ({ id, label, Icon }) => (
               <button
@@ -98,6 +99,7 @@ export default function CoachShell({
                     ? 'active'
                     : ''
                 }
+                aria-current={normalizeCoachScreen(screen) === id ? 'page' : undefined}
                 onClick={() => {
                   onNavigate?.(id)
                   setScreen(id)
