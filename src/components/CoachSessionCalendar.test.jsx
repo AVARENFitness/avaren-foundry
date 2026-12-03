@@ -254,6 +254,19 @@ describe('CoachSessionCalendar usability', () => {
     expect(await screen.findByLabelText('Selected day appointments')).toBeInTheDocument()
   })
 
+  it('offers training and personal creation from the selected month-day agenda', async () => {
+    render(<CoachSessionCalendar clients={[jake, sarah]} assignments={[]} />)
+    fireEvent.click(screen.getByTestId('coach-calendar-view-month'))
+
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Selected day appointments' })).toBeInTheDocument()
+    })
+    const selectedAgenda = screen.getByRole('region', { name: 'Selected day appointments' })
+    expect(within(selectedAgenda).getByRole('button', { name: 'Schedule training on selected day' })).toBeInTheDocument()
+    fireEvent.click(within(selectedAgenda).getByRole('button', { name: 'Add private event on selected day' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
   it('returns to today without changing the selected calendar zoom', async () => {
     render(<CoachSessionCalendar clients={[jake, sarah]} assignments={[]} />)
 
