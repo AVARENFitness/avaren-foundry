@@ -1031,3 +1031,213 @@
     transition: none;
   }
 }
+
+
+/* Calendar V3 — spacious, day-first, app-like rather than a stack of dashboards. */
+.coach-shell--calendar .coach-shell-main,
+.app-shell--calendar main.screen {
+  width: 100%;
+  max-width: none;
+}
+.coach-shell--calendar .coach-session-calendar-screen,
+.app-shell--calendar .athlete-calendar-screen {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.coach-session-calendar-screen .coach-session-calendar-header,
+.athlete-calendar-screen .coach-session-calendar-header {
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.coach-session-calendar-screen .coach-session-calendar-title-row,
+.athlete-calendar-screen .coach-session-calendar-title-row {
+  gap: 10px;
+}
+.coach-session-calendar-screen .coach-session-calendar-title-row .eyebrow,
+.athlete-calendar-screen .coach-session-calendar-title-row .eyebrow {
+  font-size: 9px;
+  letter-spacing: .13em;
+  opacity: .72;
+}
+.coach-session-calendar-screen .coach-calendar-command-bar,
+.athlete-calendar-screen .coach-calendar-command-bar {
+  gap: 8px;
+  padding-block: 3px 5px;
+}
+.coach-session-calendar-screen .coach-session-calendar-view-toggle,
+.athlete-calendar-screen .coach-session-calendar-view-toggle {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 1px;
+  background: rgba(255,255,255,.035);
+}
+.coach-session-calendar-screen .coach-session-calendar-view-toggle button,
+.athlete-calendar-screen .coach-session-calendar-view-toggle button {
+  min-height: 38px;
+  min-width: 52px;
+  border-radius: 999px;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+.coach-session-calendar-screen .coach-session-calendar-view-toggle button[aria-selected="true"],
+.athlete-calendar-screen .coach-session-calendar-view-toggle button[aria-selected="true"] {
+  box-shadow: none;
+  background: rgba(193,170,121,.16);
+}
+.coach-session-calendar-screen .coach-calendar-month-view,
+.athlete-calendar-screen .coach-calendar-month-view,
+.coach-session-calendar-screen .coach-calendar-week-board,
+.athlete-calendar-screen .coach-calendar-week-board {
+  margin-top: 2px;
+}
+.coach-session-calendar-screen .avaren-calendar-inline-agenda,
+.athlete-calendar-screen .avaren-calendar-inline-agenda {
+  padding: 12px clamp(10px, 2vw, 18px);
+  border-radius: 17px;
+  margin-top: 12px;
+}
+.coach-session-calendar-screen .avaren-calendar-inline-heading,
+.athlete-calendar-screen .avaren-calendar-inline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 4px 12px;
+}
+.avaren-calendar-day-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.avaren-calendar-day-actions > span,
+.avaren-calendar-day-actions > small {
+  color: var(--text-secondary, #a9a7a0);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.coach-session-calendar-screen .avaren-calendar-day-create,
+.athlete-calendar-screen .avaren-calendar-day-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(193,170,121,.28);
+  border-radius: 999px;
+  background: rgba(193,170,121,.12);
+  color: #e7cf95;
+  font-weight: 650;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+  touch-action: manipulation;
+}
+.coach-session-calendar-screen .avaren-calendar-day-create--subtle,
+.athlete-calendar-screen .avaren-calendar-day-create--subtle {
+  background: rgba(255,255,255,.025);
+  color: #dcd5c8;
+  border-color: rgba(255,255,255,.12);
+}
+.coach-session-calendar-screen .avaren-calendar-day-create:active,
+.athlete-calendar-screen .avaren-calendar-day-create:active {
+  background: rgba(193,170,121,.21);
+}
+.coach-session-calendar-screen .avaren-calendar-day-create:focus-visible,
+.athlete-calendar-screen .avaren-calendar-day-create:focus-visible {
+  outline: 2px solid #e7cf95;
+  outline-offset: 2px;
+}
+.coach-session-calendar-screen .coach-session-calendar-day-heading,
+.athlete-calendar-screen .athlete-calendar-day-heading {
+  flex-wrap: wrap;
+}
+.coach-session-calendar-screen .coach-calendar-availability {
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.09);
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 0;
+  margin-block: 8px 14px;
+}
+.coach-session-calendar-screen .coach-calendar-availability-gap {
+  border-radius: 15px;
+  background: rgba(193,170,121,.035);
+}
+@media (max-width: 620px) {
+  .coach-shell--calendar .coach-shell-main {
+    padding-inline: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .app-shell--calendar main.screen {
+    padding-inline: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .coach-session-calendar-screen .coach-calendar-command-bar,
+  .athlete-calendar-screen .coach-calendar-command-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+  }
+  .coach-session-calendar-screen .coach-session-calendar-view-toggle,
+  .athlete-calendar-screen .coach-session-calendar-view-toggle {
+    width: auto;
+    grid-column: auto;
+    flex: 0 0 auto;
+  }
+  .coach-session-calendar-screen .coach-calendar-period-control,
+  .athlete-calendar-screen .coach-calendar-period-control {
+    flex: 1 1 145px;
+    min-width: 0;
+    gap: 3px;
+  }
+  .coach-session-calendar-screen .coach-calendar-period-control strong,
+  .athlete-calendar-screen .coach-calendar-period-control strong {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .coach-session-calendar-screen .coach-calendar-today-control,
+  .athlete-calendar-screen .coach-calendar-today-control {
+    min-height: 38px;
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .coach-session-calendar-screen .coach-calendar-month-day,
+  .athlete-calendar-screen .coach-calendar-month-day {
+    min-height: clamp(64px, 10.8vh, 90px) !important;
+  }
+  .coach-session-calendar-screen .coach-calendar-week-board,
+  .athlete-calendar-screen .coach-calendar-week-board {
+    grid-template-columns: repeat(7, minmax(124px, 1fr));
+    scroll-snap-type: x proximity;
+  }
+  .coach-session-calendar-screen .avaren-calendar-inline-agenda,
+  .athlete-calendar-screen .avaren-calendar-inline-agenda {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .coach-session-calendar-screen .coach-calendar-command-bar,
+  .athlete-calendar-screen .coach-calendar-command-bar { gap: 6px; }
+  .coach-session-calendar-screen .coach-session-calendar-view-toggle button,
+  .athlete-calendar-screen .coach-session-calendar-view-toggle button {
+    min-width: 43px;
+    padding-inline: 7px;
+  }
+  .coach-session-calendar-screen .avaren-calendar-day-create,
+  .athlete-calendar-screen .avaren-calendar-day-create {
+    min-height: 42px;
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-session-calendar-screen .avaren-calendar-day-create,
+  .athlete-calendar-screen .avaren-calendar-day-create { transition: none; }
+}
