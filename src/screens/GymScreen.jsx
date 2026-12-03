@@ -42,6 +42,7 @@ import {
 } from '../lib/workoutProgression'
 import {
   getRestTimerRemainingSeconds,
+  isExpiredRunningRestTimer,
   isRestTimerActive,
   isRestTimerVisible,
 } from '../lib/activeWorkoutSession'
@@ -189,19 +190,16 @@ export default function GymScreen({
   }, [workout?.startedAt])
 
   useEffect(() => {
-    if (
-      !restRunning ||
-      restRemaining !== 0
-    ) {
-      return
-    }
+    if (!isExpiredRunningRestTimer(persistedRestTimer, now)) return
 
     onRestTimerChange?.(null)
 
-    if (navigator.vibrate) {
+    // Do not buzz on return for a timer that finished long ago in the background.
+    const expiredByMs = now - new Date(persistedRestTimer.endsAt).getTime()
+    if (expiredByMs >= 0 && expiredByMs < 3_000 && navigator.vibrate) {
       navigator.vibrate([35, 55, 45])
     }
-  }, [restRemaining, restRunning, onRestTimerChange])
+  }, [persistedRestTimer, now, onRestTimerChange])
 
   if (!workout) {
     return (
