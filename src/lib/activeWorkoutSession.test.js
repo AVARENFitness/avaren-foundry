@@ -4,6 +4,7 @@ import {
   getRestTimerRemainingSeconds,
   insertExerciseAfterIndex,
   isRestTimerActive,
+  isExpiredRunningRestTimer,
   isRestTimerVisible,
   resolveQuickAddAfterIndex,
   shouldResumeActiveWorkoutScreen,
@@ -23,6 +24,16 @@ describe('activeWorkoutSession', () => {
 
     expect(isRestTimerActive(restTimer, now)).toBe(false)
     expect(computeRestRemainingSeconds(restTimer.endsAt, now)).toBe(0)
+  })
+
+  it('clears expired running rest after returning from a locked phone', () => {
+    const now = Date.parse('2026-12-03T18:00:00Z')
+    const active = { endsAt: '2026-12-03T18:00:30Z', paused: false }
+    const expired = { endsAt: '2026-12-03T17:59:00Z', paused: false }
+    expect(isExpiredRunningRestTimer(active, now)).toBe(false)
+    expect(isExpiredRunningRestTimer(expired, now)).toBe(true)
+    expect(isExpiredRunningRestTimer({ ...expired, paused: true }, now)).toBe(false)
+    expect(isExpiredRunningRestTimer(null, now)).toBe(false)
   })
 
   it('keeps paused rest timers visible with frozen remaining time', () => {
