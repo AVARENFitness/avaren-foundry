@@ -169,12 +169,23 @@ export default function GymScreen({
   useEffect(() => {
     if (!workout?.startedAt) return
 
-    const timer = window.setInterval(
-      () => setNow(Date.now()),
-      1000,
-    )
+    const tick = () => setNow(Date.now())
+    const tickWhenVisible = () => {
+      if (document.visibilityState !== 'hidden') tick()
+    }
+    const timer = window.setInterval(tick, 1000)
+    // A suspended iPhone tab cannot reliably run timers in the background.
+    // Recalculate elapsed and rest time from persisted timestamps on return.
+    document.addEventListener('visibilitychange', tickWhenVisible)
+    window.addEventListener('pageshow', tick)
+    window.addEventListener('focus', tick)
 
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tickWhenVisible)
+      window.removeEventListener('pageshow', tick)
+      window.removeEventListener('focus', tick)
+    }
   }, [workout?.startedAt])
 
   useEffect(() => {
