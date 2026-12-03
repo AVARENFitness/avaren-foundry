@@ -21,6 +21,13 @@ export const isRestTimerActive = (restTimer, now = Date.now()) =>
       computeRestRemainingSeconds(restTimer.endsAt, now) > 0,
   )
 
+export const isExpiredRunningRestTimer = (restTimer, now = Date.now()) =>
+  Boolean(
+    restTimer?.endsAt &&
+      !restTimer.paused &&
+      getRestTimerRemainingSeconds(restTimer, now) === 0,
+  )
+
 export const isRestTimerVisible = (restTimer, now = Date.now()) =>
   Boolean(
     restTimer?.endsAt &&

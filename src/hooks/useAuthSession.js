@@ -12,6 +12,7 @@ import { coachBackend } from '../lib/coachBackend'
 import { flushWorkoutCompletionSideEffects } from '../lib/workoutCompletionSideEffects'
 import { loadState, normalizeAppState, saveState } from '../lib/storage'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { shouldResetNavigationForAuthEvent } from '../lib/authNavigationPolicy'
 
 const flushCompletionSideEffects = (athleteId) =>
   flushWorkoutCompletionSideEffects(athleteId, {
@@ -43,6 +44,7 @@ export function useAuthSession({
   )
 
   const hydratedUserId = useRef(null)
+  const authenticatedUserIdRef = useRef(null)
   const cloudSaveTimer = useRef(null)
   const latestStateRef = useRef(state)
 
@@ -52,22 +54,36 @@ export function useAuthSession({
       return
     }
 
+    let authEventReceived = false
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) console.error('Unable to restore session:', error)
-      setSession(data?.session ?? null)
+      // Initial restoration should never reset the visible workout screen.
+      const restoredSession = data?.session ?? null
+      if (!authEventReceived) {
+        authenticatedUserIdRef.current = restoredSession?.user?.id ?? null
+        setSession(restoredSession)
+      }
       setAuthLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
+      (event, nextSession) => {
+        authEventReceived = true
+        const previousUserId = authenticatedUserIdRef.current
+        const nextUserId = nextSession?.user?.id ?? null
+        authenticatedUserIdRef.current = nextUserId
         setSession(nextSession)
         setAuthLoading(false)
 
-        if (nextSession) {
+        if (shouldResetNavigationForAuthEvent({
+          event,
+          previousUserId,
+          nextUserId,
+        })) {
           onAuthenticated?.()
         }
 
-        if (!nextSession) {
+        if (!nextSession && (event === 'SIGNED_OUT' || previousUserId)) {
           hydratedUserId.current = null
           setCloudReady(false)
           onSignedOut?.()
@@ -88,6 +104,35 @@ export function useAuthSession({
     if (!userId || !cloudReady) return
     saveState(state, userId)
   }, [state, session?.user?.id, cloudReady])
+
+  useEffect(() => {
+    const userId = session?.user?.id
+    if (!userId || !cloudReady) return
+
+    // Mobile browsers may suspend a tab immediately when the phone locks.
+    // Persist the current workout locally before iOS freezes pending work.
+    const persistOnSuspend = () => {
+      if (document.visibilityState !== 'hidden') return
+      try {
+        saveState(latestStateRef.current, userId)
+      } catch (error) {
+        console.error('Could not checkpoint active workout on suspend:', error)
+      }
+    }
+    const persistOnPageHide = () => {
+      try {
+        saveState(latestStateRef.current, userId)
+      } catch (error) {
+        console.error('Could not checkpoint active workout on page hide:', error)
+      }
+    }
+    document.addEventListener('visibilitychange', persistOnSuspend)
+    window.addEventListener('pagehide', persistOnPageHide)
+    return () => {
+      document.removeEventListener('visibilitychange', persistOnSuspend)
+      window.removeEventListener('pagehide', persistOnPageHide)
+    }
+  }, [session?.user?.id, cloudReady])
 
   useEffect(() => {
     const userId = session?.user?.id

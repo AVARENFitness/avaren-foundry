@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import CoachScheduleSessionSheet from '../components/CoachScheduleSessionSheet'
-import { formatScheduleDateLong } from '../lib/appointmentScheduling'
+import { addDaysKey, dateKey, formatScheduleDateLong } from '../lib/appointmentScheduling'
 
 const baseClients = [
   {
@@ -166,6 +166,7 @@ describe('CoachScheduleSessionSheet', () => {
   })
 
   it('persists a newly selected date into form state and submission', () => {
+    const futureDate = addDaysKey(dateKey(new Date()), 14)
     const onDraftChange = vi.fn()
     const onSubmit = vi.fn()
     const draft = { ...baseDraft }
@@ -182,15 +183,15 @@ describe('CoachScheduleSessionSheet', () => {
     )
 
     fireEvent.change(screen.getByLabelText('Personal training date'), {
-      target: { value: '2026-11-20' },
+      target: { value: futureDate },
     })
 
     expect(onDraftChange).toHaveBeenCalledWith({
       ...baseDraft,
-      sessionDate: '2026-11-20',
+      sessionDate: futureDate,
     })
 
-    const nextDraft = { ...baseDraft, sessionDate: '2026-11-20' }
+    const nextDraft = { ...baseDraft, sessionDate: futureDate }
     rerender(
       <CoachScheduleSessionSheet
         open
@@ -202,9 +203,9 @@ describe('CoachScheduleSessionSheet', () => {
       />,
     )
 
-    expect(screen.getByLabelText('Personal training date')).toHaveValue('2026-11-20')
+    expect(screen.getByLabelText('Personal training date')).toHaveValue(futureDate)
     expect(
-      screen.getByText(formatScheduleDateLong('2026-11-20')),
+      screen.getByText(formatScheduleDateLong(futureDate)),
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^save personal training$/i }))
