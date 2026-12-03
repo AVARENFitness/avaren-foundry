@@ -47,6 +47,7 @@ import RecurrenceScopeDialog from './coach/RecurrenceScopeDialog'
 import CoachSessionDetailSheet from './coach/CoachSessionDetailSheet'
 import CoachAppointmentCard from './coach/CoachAppointmentCard'
 import CoachScheduleSessionSheet from './CoachScheduleSessionSheet'
+import CalendarDayTimeline from './CalendarDayTimeline'
 import CoachCalendarEventSheet from './CoachCalendarEventSheet'
 import CoachCalendarImportSheet from './CoachCalendarImportSheet'
 import { getClientDisplayName } from '../lib/clientDisplayName'
@@ -1374,13 +1375,52 @@ export default function CoachSessionCalendar({
             </div>
           ) : null}
 
-          {renderAgendaList(agendaSessions, { dayKey: agendaDayKey })}
-
-          {viewMode === COACH_CALENDAR_VIEW.DAY &&
-          !agendaSessions.length &&
-          emptyHint ? (
-            <p className="coach-session-calendar-hint">{emptyHint}</p>
-          ) : null}
+          <CalendarDayTimeline
+            items={selectedCalendarItems}
+            selectedDayKey={selectedDayKey}
+            availabilityVerified={!calendarLoadIssue}
+            isLoading={loading}
+            getTitle={(item) =>
+              item.isCoachPrivateEvent || item.isAthletePrivateEvent
+                ? item.title ?? 'Private event'
+                : getClientDisplayName(resolveClientForSession(item) ?? {}) || 'Training session'
+            }
+            getSubtitle={(item) =>
+              item.isCoachPrivateEvent || item.isAthletePrivateEvent
+                ? (item.locationName || 'Personal time')
+                : (item.status === 'scheduled' ? 'Training' : item.status ?? 'Training')
+            }
+            getKind={(item) =>
+              item.isCoachPrivateEvent || item.isAthletePrivateEvent
+                ? 'personal'
+                : item.status === 'cancelled'
+                  ? 'cancelled'
+                  : 'training'
+            }
+            onOpenItem={(item) => {
+              if (item.isCoachPrivateEvent || item.isAthletePrivateEvent) {
+                openPrivateEventEditor(item)
+              } else {
+                sessionDetail.openSession(item)
+              }
+            }}
+            onSelectOpenTime={selectedDayKey < todayKey ? undefined : (startTime) => {
+              if (isScheduleTimeInPast({
+                sessionDate: selectedDayKey,
+                startTime,
+                scheduleTimezone: DEFAULT_COACH_SCHEDULE_TIMEZONE,
+              })) {
+                appUi.toast('That time has already passed.', 'error')
+                return
+              }
+              setDraft((current) => ({
+                ...current,
+                sessionDate: selectedDayKey,
+                startTime,
+              }))
+              setShowComposer(true)
+            }}
+          />
         </section>
       ) : null}
 
