@@ -255,7 +255,7 @@ describe('CoachScheduleSessionSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
     expect(screen.getByRole('button', { name: /^close$/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /^cancel$/i })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /^save personal training$/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^saving/i })).toBeDisabled()
     expect(onClose).not.toHaveBeenCalled()
   })
 
