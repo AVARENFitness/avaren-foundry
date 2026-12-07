@@ -11,17 +11,19 @@ const timeOf = (session) => {
 const comparableName = (value) => String(value ?? '').trim().toLocaleLowerCase()
 
 export const recentWorkoutComparisons = (history = [], limit = 4) => {
-  const chronological = [...(history ?? [])]
-    .filter((session) => session && (session.sets?.length ?? 0) > 0)
-    .sort((a, b) => timeOf(b) - timeOf(a))
+  const chronological = (history ?? [])
+    .map((session, index) => ({ session, index }))
+    .filter(({ session }) => session && (session.sets?.length ?? 0) > 0)
+    .sort((a, b) => timeOf(b.session) - timeOf(a.session) || b.index - a.index)
+    .map(({ session }) => session)
   const rows = []
   for (const session of chronological) {
     if (rows.length >= limit) break
     const key = comparableName(session.name)
     if (!key) continue
-    const previous = chronological.find((other) =>
-      other !== session && comparableName(other.name) === key &&
-      timeOf(other) < timeOf(session),
+    const currentIndex = chronological.indexOf(session)
+    const previous = chronological.slice(currentIndex + 1).find((other) =>
+      comparableName(other.name) === key,
     )
     const volume = sessionVolume(session)
     const previousVolume = previous ? sessionVolume(previous) : null
@@ -42,8 +44,10 @@ export const recentWorkoutComparisons = (history = [], limit = 4) => {
 
 export const quickLiftSummary = (history = [], exercise = '') => {
   if (!exercise) return null
-  const sessions = [...exerciseSessions(history, exercise)]
-    .sort((a, b) => timeOf(b) - timeOf(a))
+  const sessions = exerciseSessions(history, exercise)
+    .map((session, index) => ({ session, index }))
+    .sort((a, b) => timeOf(b.session) - timeOf(a.session) || b.index - a.index)
+    .map(({ session }) => session)
   const latest = sessions[0] ?? null
   const previous = sessions[1] ?? null
   if (!latest) return {
@@ -75,7 +79,10 @@ export const quickLiftSummary = (history = [], exercise = '') => {
 
 export const quickRecentExercises = (history = [], limit = 6) => {
   const latest = new Map()
-  for (const session of [...(history ?? [])].sort((a, b) => timeOf(b) - timeOf(a))) {
+  const ordered = (history ?? [])
+    .map((session, index) => ({ session, index }))
+    .sort((a, b) => timeOf(b.session) - timeOf(a.session) || b.index - a.index)
+  for (const { session } of ordered) {
     for (const set of session.sets ?? []) {
       const name = String(set.exercise ?? '').trim()
       const key = comparableName(name)
