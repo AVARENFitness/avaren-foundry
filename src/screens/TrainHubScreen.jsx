@@ -4,6 +4,7 @@ import {
   Dumbbell,
   Hammer,
   History,
+  TrendingUp,
   Settings2,
   Sparkles,
 } from 'lucide-react'
@@ -183,6 +184,7 @@ export default function TrainHubScreen({
       <section className="train-hub-grid">
         <ActionCard icon={CalendarDays} title="Weekly Plan" description="See training days, rest days, and what is next" onClick={() => navigate('planner')} />
         <ActionCard icon={Settings2} title="My Workouts" description="Create or edit your own training sessions" onClick={() => navigate('builder')} />
+        <ActionCard icon={TrendingUp} title="Track lifts & numbers" description="Find your last set, compare lifts and review recent workouts" onClick={() => navigate('progress')} />
         <ActionCard icon={History} title="Workout History" description="Review completed sessions, sets, and notes" onClick={() => navigate('history')} />
         <ActionCard icon={Hammer} title="The Forge" description="Achievements and long-term milestones" onClick={() => navigate('forge')} />
       </section>
