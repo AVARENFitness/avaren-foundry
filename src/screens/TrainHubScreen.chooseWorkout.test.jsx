@@ -101,7 +101,7 @@ describe('TrainHubScreen choose-workout visual contract', () => {
       />,
     )
 
-    const freeform = getByRole('button', { name: 'Start a workout' })
+    const freeform = getByRole('button', { name: 'Quick log workout' })
     expect(freeform.classList.contains('train-freeform-workout-link')).toBe(true)
     freeform.click()
     expect(onStartFreeform).toHaveBeenCalledTimes(1)
