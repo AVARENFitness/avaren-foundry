@@ -175,7 +175,7 @@ export default function TrainHubScreen({
             className="ui-btn-secondary athlete-choose-workout-action train-freeform-workout-link"
             onClick={() => onStartFreeform?.()}
           >
-            {hasTrainingAvailable ? 'Start a workout' : 'Start without a plan'}
+            {hasTrainingAvailable ? 'Quick log workout' : 'Start without a plan'}
             <ArrowRight size={16} />
           </button>
         ) : null}
