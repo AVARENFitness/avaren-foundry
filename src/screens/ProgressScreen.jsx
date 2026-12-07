@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trophy, HeartPulse, ArrowRight, Check, Pencil, Target, X } from 'lucide-react'
 import { MILESTONE_CHAINS } from '../data/defaultProgram'
 import StrengthChart from '../components/StrengthChart'
+import QuickTrainingProgress from '../components/QuickTrainingProgress'
+import '../styles/screens/quick-training-progress.css'
 import ExerciseProfile from '../components/ExerciseProfile'
 import TrainingOverview from '../components/TrainingOverview'
 import { SessionDetail } from './HistoryScreen'
@@ -43,6 +45,7 @@ export default function ProgressScreen({
   }, [state.history, state.program])
 
   const [selectedExercise, setSelectedExercise] = useState('')
+  const liftDetailsRef = useRef(null)
   const [metric, setMetric] = useState('e1rm')
   const [selectedSession, setSelectedSession] = useState(null)
   const [structuredGoal, setStructuredGoal] = useState(null)
@@ -166,6 +169,18 @@ export default function ProgressScreen({
         </div>
       </section>
 
+      <QuickTrainingProgress
+        history={state.history}
+        exercises={exercises}
+        selectedExercise={selectedExercise}
+        onSelectExercise={(name) => {
+          setSelectedExercise(name)
+          setMetric('e1rm')
+        }}
+        onShowLiftDetails={() => liftDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        onOpenWorkout={setSelectedSession}
+      />
+
       {movement.activities > 0 && (
         <section className="progress-movement-overview" aria-label="Cardio and mobility progress">
           <header>
@@ -218,7 +233,7 @@ export default function ProgressScreen({
         <ArrowRight size={18} />
       </button>
 
-      <section className="progress-lift-browser">
+      <section className="progress-lift-browser" ref={liftDetailsRef}>
         <header>
           <div>
             <span className="eyebrow">LIFT PROGRESS</span>
