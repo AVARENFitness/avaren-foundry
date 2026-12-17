@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { trustedOuraAuthorizationUrl } from '../lib/ouraAuthUi'
+import { buildOuraAvaPrompt } from '../lib/ouraAvaPrompt'
+import { AvaUiContext } from '../ava/avaUiReactContext'
 import './OuraConnectionCard.css'
 
 const invoke = async (name, body) => {
@@ -11,6 +13,7 @@ const invoke = async (name, body) => {
 }
 
 export default function OuraConnectionCard() {
+  const avaUi = useContext(AvaUiContext)
   const [status, setStatus] = useState('loading')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -142,6 +145,7 @@ export default function OuraConnectionCard() {
   const latest = days[0]
   const latestActivity = days.find(day => day.activity_score != null || day.steps != null || day.active_calories != null)
   const activity = latestActivity || latest
+  const avaPrompt = buildOuraAvaPrompt(latest)
 
   return (
     <section className="oura-connection-card" aria-label="Oura integration">
@@ -178,6 +182,13 @@ export default function OuraConnectionCard() {
       {(status !== 'connected' && days.length > 0) ? (
         <button type="button" disabled={busy} onClick={deleteHistory}>Delete saved Oura data</button>
       ) : null}
+      {avaPrompt && avaUi?.openAvaWithPrompt ? (
+        <button type="button" disabled={busy}
+          onClick={() => avaUi.openAvaWithPrompt(avaPrompt)}>
+          Review Oura recovery with AVA
+        </button>
+      ) : null}
+      <p className="oura-date">AVA opens with a draft you can review. Nothing is shared with AVA until you press Send.</p>
       {status === 'unavailable' && <button type="button" disabled={busy} onClick={refresh}>Retry</button>}
       {latest ? (
         <div className="oura-measurements" aria-label="Oura daily measurements">
