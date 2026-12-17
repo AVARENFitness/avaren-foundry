@@ -88,6 +88,21 @@ export default function OuraConnectionCard() {
     }
   }
 
+  const deleteHistory = async () => {
+    if (!window.confirm('Permanently delete your imported Oura daily measurements from AVAREN? This does not delete your data from Oura.')) return
+    setBusy(true)
+    setSyncMessage('')
+    try {
+      await invoke('oura-daily', { action: 'delete_data' })
+      setDays([])
+      setSyncMessage('Your imported Oura daily measurements were deleted from AVAREN.')
+    } catch {
+      setSyncMessage('Could not delete imported Oura data. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const disconnect = async () => {
     if (!window.confirm('Disconnect Oura from AVAREN? Stored Oura measurements will remain until deleted separately.')) return
     setBusy(true)
@@ -124,6 +139,7 @@ export default function OuraConnectionCard() {
         <div className="oura-actions">
           <button type="button" disabled={busy} onClick={syncDaily}>{busy ? 'Working…' : 'Sync Oura data'}</button>
           <button type="button" disabled={busy} onClick={disconnect}>Disconnect</button>
+          <button type="button" disabled={busy} onClick={deleteHistory}>Delete Oura data</button>
         </div>
       )}
       {status === 'unavailable' && <button type="button" disabled={busy} onClick={refresh}>Retry</button>}
