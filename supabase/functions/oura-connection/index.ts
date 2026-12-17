@@ -31,12 +31,12 @@ Deno.serve(async (request) => {
     if (error || !data.user?.id) return respond({ error: 'unauthorized' }, 401, origin)
     const userId = data.user.id
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
-    let body: { action?: string }
+    let body: { action?: string; enabled?: boolean }
     try { body = await request.json() } catch { return respond({ error: 'invalid_body' }, 400, origin) }
 
     if (body?.action === 'status') {
       const { data: connection, error: readError } = await admin.from('oura_connections')
-        .select('connected_at,updated_at,token_expires_at,refresh_status,refresh_lease_until')
+        .select('connected_at,updated_at,token_expires_at,refresh_status,refresh_lease_until,last_daily_sync_at,auto_sync_enabled,last_daily_sync_error')
         .eq('user_id', userId).maybeSingle()
       if (readError) throw new Error('status_unavailable')
       const reconnectRequired = connection && (connection.refresh_status === 'reconnect_required' ||
@@ -46,7 +46,21 @@ Deno.serve(async (request) => {
         reconnectRequired: Boolean(reconnectRequired),
         connectedAt: connection?.connected_at ?? null,
         updatedAt: connection?.updated_at ?? null,
+        lastSyncedAt:connection?.last_daily_sync_at ?? null,
+        automaticSync:Boolean(connection?.auto_sync_enabled),
+        lastSyncError:connection?.last_daily_sync_error ?? null,
       }, 200, origin)
+    }
+
+    if (body?.action === 'set_auto_sync') {
+      if (typeof (body as {enabled?:unknown}).enabled !== 'boolean')
+        return respond({error:'invalid_setting'},400,origin)
+      const enabled=(body as {enabled:boolean}).enabled
+      const {data:updated,error:updateError}=await admin.from('oura_connections')
+        .update({auto_sync_enabled:enabled})
+        .eq('user_id',userId).select('auto_sync_enabled').maybeSingle()
+      if(updateError || !updated)return respond({error:'not_connected'},409,origin)
+      return respond({automaticSync:updated.auto_sync_enabled},200,origin)
     }
 
     if (body?.action === 'refresh') {
