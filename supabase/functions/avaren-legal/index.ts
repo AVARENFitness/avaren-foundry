@@ -14,7 +14,8 @@ Deno.serve((request: Request) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
-  const pathname = new URL(request.url).pathname.replace(/\\/$/, '');
+  const rawPathname = new URL(request.url).pathname;
+  const pathname = rawPathname.endsWith('/') ? rawPathname.slice(0, -1) : rawPathname;
   const type = pathname.endsWith('/avaren-legal/privacy') ? 'privacy' : pathname.endsWith('/avaren-legal/terms') ? 'terms' : null;
   if (!type) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   return new Response(request.method === 'HEAD' ? null : type === 'privacy' ? privacyHtml : termsHtml, { status: 200, headers });
