@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { trustedOuraAuthorizationUrl } from '../lib/ouraAuthUi'
 import './OuraConnectionCard.css'
 
 const invoke = async (name, body) => {
@@ -33,11 +34,9 @@ export default function OuraConnectionCard() {
     setError('')
     try {
       const result = await invoke('oura-oauth-start', {})
-      const parsed = new URL(result.authorizationUrl)
-      if (parsed.protocol !== 'https:' || parsed.hostname !== 'cloud.ouraring.com' || parsed.pathname !== '/oauth/authorize') {
-        throw new Error('Unexpected authorization URL.')
-      }
-      window.location.assign(parsed.toString())
+      const trustedUrl = trustedOuraAuthorizationUrl(result.authorizationUrl)
+      if (!trustedUrl) throw new Error('Unexpected authorization URL.')
+      window.location.assign(trustedUrl)
     } catch {
       setError('Could not begin the secure Oura connection. Try again later.')
       setBusy(false)
