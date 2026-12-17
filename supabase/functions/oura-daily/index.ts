@@ -75,9 +75,10 @@ Deno.serve(async (request: Request) => {
     const admin = createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}})
     if (body.action === 'delete_data') {
       // Athlete controls their own imported Oura measurement retention.
-      const {error:deletionError} = await admin.from('oura_daily_summaries')
-        .delete().eq('user_id',userId)
-      if (deletionError) throw new Error('oura_data_deletion_failed')
+      const {data:deleted,error:deletionError} = await admin.rpc(
+        'oura_delete_daily_summaries', {p_user_id:userId},
+      )
+      if (deletionError || deleted !== true) throw new Error('oura_data_deletion_failed')
       return respond({deleted:true},200,origin)
     }
     if (body.action === 'history') {
@@ -89,7 +90,7 @@ Deno.serve(async (request: Request) => {
     }
     if (body.action !== 'sync') return respond({error:'invalid_action'},400,origin)
     const {data:connection,error:readError} = await admin.from('oura_connections')
-      .select('access_cipher,token_expires_at,refresh_status,updated_at')
+      .select('access_cipher,token_expires_at,refresh_status,token_version,daily_sync_version')
       .eq('user_id',userId).maybeSingle()
     if (readError) throw new Error('connection_lookup_failed')
     if (!connection) return respond({error:'not_connected'},404,origin)
@@ -107,21 +108,17 @@ Deno.serve(async (request: Request) => {
     const rows = aggregateOuraDaily(
       results.daily_sleep,results.daily_readiness,results.daily_activity,
     )
-    // Use a single upsert after all three provider calls succeed; never write
-    // partial/placeholder readings if the API errors. Keep source provenance.
+    // Database transaction verifies the same account authorization and sync
+    // epoch are still valid after remote fetches. Disconnect, reconnect or
+    // explicit data deletion can never be undone by an in-flight import.
     if (rows.length) {
-      const {data:previous,error:existingError} = await admin.from('oura_daily_summaries')
-        .select('day,sleep_score,readiness_score,activity_score,steps,active_calories,sleep_source_id,readiness_source_id,activity_source_id')
-        .eq('user_id',userId).gte('day',start).lte('day',end)
-      if (existingError) throw new Error('daily_existing_read_failed')
-      const oldByDay = new Map((previous??[]).map(row=>[row.day,row]))
-      const incoming = rows.map(row => ({
-        ...(oldByDay.get(row.day)??{}), ...row, user_id:userId,
-        synced_at:new Date().toISOString(),
-      }))
-      const {error:saveError} = await admin.from('oura_daily_summaries')
-        .upsert(incoming,{onConflict:'user_id,day'})
-      if (saveError) throw new Error('daily_summary_save_failed')
+      const {data:saved,error:saveError} = await admin.rpc('oura_store_daily_summaries', {
+        p_user_id:userId,
+        p_token_version:connection.token_version,
+        p_sync_version:connection.daily_sync_version,
+        p_days:rows,
+      })
+      if (saveError || saved !== true) throw new Error('daily_sync_no_longer_authorized')
     }
     const {data:history,error:historyError} = await admin.from('oura_daily_summaries')
       .select('day,sleep_score,readiness_score,activity_score,steps,active_calories,synced_at')
