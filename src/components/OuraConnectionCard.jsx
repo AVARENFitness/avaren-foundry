@@ -18,10 +18,11 @@ export default function OuraConnectionCard() {
   const [status, setStatus] = useState('loading')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [revokeWarning, setRevokeWarning] = useState(false)
   const refresh = useCallback(async () => {
     try {
       const result = await invoke('oura-connection', { action: 'status' })
-      setStatus(result.connected ? 'connected' : 'disconnected')
+      setStatus(result.reconnectRequired ? 'reconnect_required' : result.connected ? 'connected' : 'disconnected')
     } catch {
       setStatus('unavailable')
     }
@@ -47,7 +48,8 @@ export default function OuraConnectionCard() {
     setBusy(true)
     setError('')
     try {
-      await invoke('oura-connection', { action: 'disconnect' })
+      const result = await invoke('oura-connection', { action: 'disconnect' })
+      setRevokeWarning(Boolean(result.manualOuraRevocationRecommended))
       setStatus('disconnected')
     } catch {
       setError('Could not disconnect Oura. Please try again.')
@@ -63,12 +65,14 @@ export default function OuraConnectionCard() {
           <h3>Oura Ring</h3>
           <p>Connect daily sleep, recovery, and activity summaries. Your training check-ins remain separate.</p>
         </div>
-        <span className="oura-status">{status === 'connected' ? 'Connected' : status === 'disconnected' ? 'Not connected' : status === 'loading' ? 'Checking…' : 'Unavailable'}</span>
+        <span className="oura-status">{status === 'connected' ? 'Connected' : status === 'reconnect_required' ? 'Reconnect required' : status === 'disconnected' ? 'Not connected' : status === 'loading' ? 'Checking…' : 'Unavailable'}</span>
       </header>
-      {status === 'disconnected' ? <button type="button" disabled={busy} onClick={connect}>Connect Oura securely</button> : null}
+      {(status === 'disconnected' || status === 'reconnect_required') ? <button type="button" disabled={busy} onClick={connect}>Connect Oura securely</button> : null}
       {status === 'connected' ? <button type="button" disabled={busy} onClick={disconnect}>Disconnect Oura</button> : null}
       {status === 'unavailable' ? <button type="button" disabled={busy} onClick={refresh}>Retry</button> : null}
-      <small>Oura authorization is optional. Detailed data is not automatically shared with your coach.</small>
+      <small>Oura authorization is optional. Account linking does not yet enable daily data syncing or coach sharing.</small>
+      {status === 'reconnect_required' ? <p className="oura-error">Oura authorization needs to be renewed before new data can be imported.</p> : null}
+      {revokeWarning ? <p role="status">AVAREN removed your connection. To ensure Oura also revokes access, review connected apps in your Oura account.</p> : null}
       {error ? <p role="alert" className="oura-error">{error}</p> : null}
     </section>
   )
