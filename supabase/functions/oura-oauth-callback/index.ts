@@ -54,18 +54,15 @@ Deno.serve(async (request) => {
     if (!response.ok) throw new Error('provider_exchange_failed')
     const token = validateOuraTokenPayload(await response.json())
     if (!token) throw new Error('invalid_provider_response')
-    const { error: saveError } = await admin.from('oura_connections').upsert({
-      user_id: pending.user_id,
-      access_cipher: await encryptSecret(token.accessToken),
-      refresh_cipher: await encryptSecret(token.refreshToken),
-      token_expires_at: new Date(Date.now() + token.expiresIn * 1000).toISOString(),
-      scope: 'daily',
-      refresh_status: 'active',
-      refresh_lease_id: null,
-      refresh_lease_until: null,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'user_id' })
-    if (saveError) throw new Error('save_connection_failed')
+    const { data: stored, error: saveError } = await admin.rpc('oura_complete_authorization', {
+      p_state_digest: await sha256Hex(state),
+      p_access_cipher: await encryptSecret(token.accessToken),
+      p_refresh_cipher: await encryptSecret(token.refreshToken),
+      p_token_expires_at: new Date(Date.now() + token.expiresIn * 1000).toISOString(),
+    })
+    // A disconnect that wins the row lock deletes the pending state.
+    // In that case never re-create a disconnected athlete's record.
+    if (saveError || stored !== true) throw new Error('authorization_no_longer_valid')
     return render('Oura connected', 'Your authorization has been saved securely. Data synchronization will become available after validation.', 200)
   } catch (error) {
     // Never log OAuth codes, state, access tokens, or user identifiers.
