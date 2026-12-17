@@ -61,7 +61,6 @@ Deno.serve(async (request: Request) => {
   const auth = request.headers.get('Authorization')
   if (!auth?.startsWith('Bearer ')) return respond({error:'unauthorized'},401,origin)
   try {
-    if (Deno.env.get('OURA_OAUTH_ENABLED') !== 'true') return respond({error:'not_enabled'},503,origin)
     const url = Deno.env.get('SUPABASE_URL') ?? ''
     const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -89,6 +88,7 @@ Deno.serve(async (request: Request) => {
       return respond({days:data??[]},200,origin)
     }
     if (body.action !== 'sync') return respond({error:'invalid_action'},400,origin)
+    if (Deno.env.get('OURA_OAUTH_ENABLED') !== 'true') return respond({error:'not_enabled'},503,origin)
     const {data:connection,error:readError} = await admin.from('oura_connections')
       .select('access_cipher,token_expires_at,refresh_status,token_version,daily_sync_version')
       .eq('user_id',userId).maybeSingle()
