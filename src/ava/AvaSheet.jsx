@@ -63,6 +63,7 @@ const createMessage = (role, text, extras = {}) => ({
 
 export default function AvaSheet({
   open,
+  initialPrompt = '',
   onClose,
   onDismissAfterNavigation,
   nutrition,
@@ -100,6 +101,10 @@ export default function AvaSheet({
   }, [nutrition])
 
   const [input, setInput] = useState('')
+  // Pre-fill only; the athlete reviews and explicitly sends wearable values.
+  useEffect(() => {
+    if (open && initialPrompt) setInput(initialPrompt)
+  }, [open, initialPrompt])
   const [loading, setLoading] = useState(false)
   const [messages, setMessages] = useState([])
   const [suggestedPrompts, setSuggestedPrompts] = useState([])
