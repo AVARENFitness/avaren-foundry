@@ -548,3 +548,26 @@
     transition: none;
   }
 }
+
+/* Active set: a single quiet action to reuse compatible historical numbers. */
+.focus-previous-set-suggestion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid rgba(193, 170, 121, .22);
+  border-radius: 12px;
+  background: rgba(193, 170, 121, .075);
+  color: #ead5a6;
+  font-size: 13px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.focus-previous-set-suggestion:focus-visible {
+  outline: 2px solid #dec58c;
+  outline-offset: 2px;
+}
