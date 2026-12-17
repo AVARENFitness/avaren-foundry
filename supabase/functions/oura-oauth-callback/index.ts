@@ -21,6 +21,7 @@ Deno.serve(async (request) => {
     return render('Connection not completed', 'The authorization request was incomplete. Start again from AVAREN.', 400)
   }
   try {
+    if (Deno.env.get('OURA_OAUTH_ENABLED') !== 'true') throw new Error('oauth_not_enabled')
     const url = Deno.env.get('SUPABASE_URL')
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     const clientId = Deno.env.get('OURA_CLIENT_ID')
