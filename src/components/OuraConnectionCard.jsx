@@ -49,7 +49,7 @@ export default function OuraConnectionCard() {
     }
   }, [refresh])
 
-  useEffect(() => { if (status === 'connected') loadHistory() }, [status, loadHistory])
+  useEffect(() => { if (status === 'connected' || status === 'disconnected' || status === 'reconnect_required') loadHistory() }, [status, loadHistory])
 
   const connect = async () => {
     setBusy(true)
@@ -111,7 +111,7 @@ export default function OuraConnectionCard() {
       const result = await invoke('oura-connection', { action: 'disconnect' })
       setRevokeWarning(Boolean(result.manualOuraRevocationRecommended))
       setStatus('disconnected')
-      setDays([])
+      await loadHistory()
     } catch {
       setError('Could not disconnect Oura. Please try again.')
     } finally {
@@ -142,8 +142,11 @@ export default function OuraConnectionCard() {
           <button type="button" disabled={busy} onClick={deleteHistory}>Delete Oura data</button>
         </div>
       )}
+      {(status !== 'connected' && days.length > 0) ? (
+        <button type="button" disabled={busy} onClick={deleteHistory}>Delete saved Oura data</button>
+      ) : null}
       {status === 'unavailable' && <button type="button" disabled={busy} onClick={refresh}>Retry</button>}
-      {status === 'connected' && latest ? (
+      {latest ? (
         <div className="oura-measurements" aria-label="Oura daily measurements">
           <p className="oura-date">Latest available Oura day: {latest.day}</p>
           <div className="oura-metric-grid">
@@ -155,7 +158,7 @@ export default function OuraConnectionCard() {
           </div>
         </div>
       ) : null}
-      {status === 'connected' && days.length > 1 ? (
+      {days.length > 1 ? (
         <div className="oura-trend" aria-label="Recent Oura readiness trend">
           <p className="oura-date">Oura readiness trend · most recent 7 days</p>
           <div className="oura-trend-bars">
@@ -174,7 +177,7 @@ export default function OuraConnectionCard() {
         </div>
       ) : null}
       {status === 'connected' && !latest ? <p className="oura-date">No daily measurements imported yet. Select Sync Oura data.</p> : null}
-      <small>Source: Oura. Daily measurements sync only when requested; they are not shared with coaches or used to overwrite workouts.</small>
+      <small>Source: Oura. Measurements are imported only when requested and are not automatically shared with coaches. Disconnecting retains previously imported measurements until you choose Delete Oura data.</small>
       {status === 'reconnect_required' && <p className="oura-error">Reconnect Oura to continue importing data.</p>}
       {syncMessage && <p role="status" className="oura-date">{syncMessage}</p>}
       {revokeWarning && <p role="status">AVAREN disconnected Oura. Review connected apps in Oura to verify provider-side revocation.</p>}
