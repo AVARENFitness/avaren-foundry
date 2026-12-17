@@ -7,6 +7,7 @@ const inRange = (value, min, max) =>
 const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 256
 const validDay = day => typeof day === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+  Number.isFinite(Date.parse(day + 'T12:00:00Z')) &&
   new Date(day + 'T12:00:00Z').toISOString().slice(0,10) === day
 
 export function nightlyOuraSleep(periods = []) {
