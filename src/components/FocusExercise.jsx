@@ -353,9 +353,9 @@ export default function FocusExercise({
             const historicalCandidate = resolvedPreviousSets[setIndex] ?? resolvedPreviousSets.at(-1)
             const previousSetSuggestion = !set.done &&
               setIndex === activeSetIndex &&
-              sidesMode === SIDES_MODE.BILATERAL &&
+              sidesMode === null &&
               historicalCandidate &&
-              resolveSidesMode({ ...historicalCandidate, exercise: exercise.name }, exercise) === SIDES_MODE.BILATERAL &&
+              resolveSidesMode({ ...historicalCandidate, exercise: exercise.name }, exercise) === null &&
               normalizeLoadType(historicalCandidate.loadType, exercise.name) === loadType &&
               (historicalCandidate.weightBasis ?? 'total') === (set.weightBasis ?? 'total') &&
               Number(historicalCandidate.reps) > 0 &&
