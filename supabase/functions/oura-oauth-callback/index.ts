@@ -2,16 +2,25 @@ import { createClient } from 'npm:@supabase/supabase-js@2.112.0'
 import { decryptSecret, encryptSecret, sha256Hex } from '../_shared/ouraCrypto.ts'
 import { parseOuraCallback, validateOuraTokenPayload } from '../_shared/ouraProtocol.js'
 const redirect = 'https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback'
-const headers = {
-  'Content-Type': 'text/html; charset=utf-8',
-  'Cache-Control': 'no-store, max-age=0',
-  'Referrer-Policy': 'no-referrer',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+// During the preview beta, send the browser back to the known AVAREN
+// preview with a non-sensitive result. The provider code/state stays server-side.
+const AVAREN_PREVIEW_RETURN = 'https://avaren-foundry-git-feat-oura-oaut-6eb6ee-avarenfitness-projects.vercel.app'
+const render = (title: string, _detail: string, _status: number) => {
+  const result = title === 'Oura connected' ? 'connected'
+    : title === 'Connection cancelled' ? 'cancelled'
+    : 'failed'
+  const destination = new URL(AVAREN_PREVIEW_RETURN)
+  destination.searchParams.set('oura', result)
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: destination.toString(),
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  })
 }
-const render = (title: string, detail: string, status: number) =>
-  new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AVAREN</title><style>body{background:#0c1013;color:#ece8de;font:16px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;margin:0}main{max-width:520px;padding:32px}h1{letter-spacing:-.035em}p{color:#c9c6bb}a{color:#d5ba85}</style></head><body><main><h1>${title}</h1><p>${detail}</p><a href="https://avaren-foundry.vercel.app">Return to AVAREN</a></main></body></html>`, { status, headers })
 Deno.serve(async (request) => {
   if (request.method !== 'GET') return new Response('', { status: 405, headers: { Allow: 'GET', 'Cache-Control': 'no-store' } })
   const callback = parseOuraCallback(request.url)
@@ -50,8 +59,19 @@ Deno.serve(async (request) => {
       signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) throw new Error('provider_exchange_failed')
-    const token = validateOuraTokenPayload(await response.json())
-    if (!token) throw new Error('invalid_provider_response')
+    const rawToken = await response.json()
+    const token = validateOuraTokenPayload(rawToken)
+    if (!token) {
+      // Log only shape/boolean diagnostics. Never record token content or scope values.
+      const scope = typeof rawToken?.scope === 'string' ? rawToken.scope.split(/\s+/) : []
+      console.error('Oura token response shape rejected', {
+        hasAccessToken: typeof rawToken?.access_token === 'string' && rawToken.access_token.length > 0,
+        hasRefreshToken: typeof rawToken?.refresh_token === 'string' && rawToken.refresh_token.length > 0,
+        expiresValid: Number.isInteger(Number(rawToken?.expires_in)) && Number(rawToken?.expires_in) > 0,
+        dailyScope: scope.includes('daily') || scope.includes('extapi:daily'),
+      })
+      throw new Error('invalid_provider_response')
+    }
     const { data: stored, error: saveError } = await admin.rpc('oura_complete_authorization', {
       p_state_digest: await sha256Hex(state),
       p_access_cipher: await encryptSecret(token.accessToken),
