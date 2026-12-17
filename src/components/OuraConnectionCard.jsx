@@ -28,7 +28,18 @@ export default function OuraConnectionCard() {
     }
   }, [])
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => {
+    refresh()
+    const url = new URL(window.location.href)
+    const outcome = url.searchParams.get('oura')
+    if (outcome === 'failed') setError('Oura authorization did not complete. Please try connecting again.')
+    if (outcome === 'cancelled') setError('Oura authorization was cancelled. No connection was saved.')
+    if (outcome === 'connected') setError('')
+    if (['failed', 'cancelled', 'connected'].includes(outcome)) {
+      url.searchParams.delete('oura')
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
+  }, [refresh])
 
   const connect = async () => {
     setBusy(true)
