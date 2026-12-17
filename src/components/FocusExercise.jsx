@@ -348,6 +348,20 @@ export default function FocusExercise({
             } = potentialPrForSet(setWithExercise, { earlierSets })
             const sidesMode = resolveSidesMode(setWithExercise, exercise)
             const differentSides = sidesMode === SIDES_MODE.DIFFERENT
+            // Suggest historical numbers only when the loading and side conventions match.
+            // Never mark a set complete or replace an already completed set.
+            const historicalCandidate = resolvedPreviousSets[setIndex] ?? resolvedPreviousSets.at(-1)
+            const previousSetSuggestion = !set.done &&
+              setIndex === activeSetIndex &&
+              sidesMode === SIDES_MODE.BILATERAL &&
+              historicalCandidate &&
+              resolveSidesMode({ ...historicalCandidate, exercise: exercise.name }, exercise) === SIDES_MODE.BILATERAL &&
+              normalizeLoadType(historicalCandidate.loadType, exercise.name) === loadType &&
+              (historicalCandidate.weightBasis ?? 'total') === (set.weightBasis ?? 'total') &&
+              Number(historicalCandidate.reps) > 0 &&
+              (!showWeightInput || Number(historicalCandidate.weight) > 0)
+                ? historicalCandidate
+                : null
 
             return (
               <section
@@ -439,6 +453,20 @@ export default function FocusExercise({
                     </button>
                   )}
                 </div>
+
+                {previousSetSuggestion ? (
+                  <button
+                    type="button"
+                    className="focus-previous-set-suggestion"
+                    onClick={() => {
+                      if (showWeightInput) onSetChange(setIndex, 'weight', previousSetSuggestion.weight)
+                      onSetChange(setIndex, 'reps', previousSetSuggestion.reps)
+                    }}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    Use last session: {formatLegacyCompletedSetDisplay(previousSetSuggestion)}
+                  </button>
+                ) : null}
 
                 {!set.done &&
                   setIndex ===
