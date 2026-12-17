@@ -30,7 +30,7 @@ Deno.serve(async(request:Request)=>{
   let synced=0,skipped=0,failed=0
   for(const connection of connections??[]){
     if(connection.last_daily_sync_at &&
-       Date.now()-Date.parse(connection.last_daily_sync_at)<2*3600*1000){
+       Date.now()-Date.parse(connection.last_daily_sync_at)<50*60*1000){
       skipped++;continue
     }
     try{
