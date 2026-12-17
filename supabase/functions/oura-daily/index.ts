@@ -73,6 +73,13 @@ Deno.serve(async (request: Request) => {
     let body: { action?: string } = {}
     try { body = await request.json() } catch { return respond({error:'invalid_body'},400,origin) }
     const admin = createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}})
+    if (body.action === 'delete_data') {
+      // Athlete controls their own imported Oura measurement retention.
+      const {error:deletionError} = await admin.from('oura_daily_summaries')
+        .delete().eq('user_id',userId)
+      if (deletionError) throw new Error('oura_data_deletion_failed')
+      return respond({deleted:true},200,origin)
+    }
     if (body.action === 'history') {
       const {data,error} = await admin.from('oura_daily_summaries')
         .select('day,sleep_score,readiness_score,activity_score,steps,active_calories,synced_at')
