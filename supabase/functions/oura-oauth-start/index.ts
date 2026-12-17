@@ -19,6 +19,7 @@ Deno.serve(async (request) => {
   const authorization = request.headers.get('Authorization')
   if (!authorization?.startsWith('Bearer ')) return reply({ error: 'unauthorized' }, 401, origin)
   try {
+    if (Deno.env.get('OURA_OAUTH_ENABLED') !== 'true') throw new Error('oauth_not_enabled')
     const url = Deno.env.get('SUPABASE_URL')
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
