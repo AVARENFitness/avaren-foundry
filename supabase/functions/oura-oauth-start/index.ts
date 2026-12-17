@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.112.0'
 import { encryptSecret, pkceChallenge, randomUrlToken, sha256Hex } from '../_shared/ouraCrypto.ts'
 import { buildOuraAuthorizeUrl } from '../_shared/ouraProtocol.js'
 const redirect = 'https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback'
-const origins = new Set(['https://avaren-foundry.vercel.app', 'https://avaren-foundry-avarenfitness-projects.vercel.app', 'https://avarenfitness.com'])
+const origins = new Set(['https://avaren-foundry.vercel.app', 'https://avaren-foundry-avarenfitness-projects.vercel.app', 'https://avarenfitness.com', 'https://avaren-foundry-a4wvg8krr-avarenfitness-projects.vercel.app', 'https://avaren-foundry-git-feat-oura-oaut-6eb6ee-avarenfitness-projects.vercel.app'])
 const cors = (origin: string | null) => ({
   ...(origin && origins.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
