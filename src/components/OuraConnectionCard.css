@@ -6,3 +6,11 @@
 .oura-connection-card button:disabled{opacity:.5}
 .oura-status{white-space:nowrap;font-size:11px;color:#c3b38e}
 .oura-connection-card .oura-error{color:#e5aea7}
+
+.oura-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+.oura-actions button{margin:0}
+.oura-measurements{border-top:1px solid rgba(193,170,121,.16);padding-top:12px;margin-top:12px}
+.oura-metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 12px}
+.oura-metric-grid>div{padding:12px;border-radius:12px;background:rgba(233,216,181,.045);border:1px solid rgba(193,170,121,.12);display:flex;flex-direction:column;gap:4px}
+.oura-metric-grid strong{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#ead9b6}
+.oura-date{font-size:12px;color:#b7b3a7;line-height:1.5;margin:9px 0}
