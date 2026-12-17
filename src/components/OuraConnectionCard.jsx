@@ -169,7 +169,7 @@ export default function OuraConnectionCard() {
               onChange={event => toggleAutoSync(event.target.checked)} />
             <span>Automatically sync Oura</span>
           </label>
-          <p className="oura-date">When enabled, AVAREN checks for new Oura measurements about every three hours. Updates depend on when Oura publishes them.</p>
+          <p className="oura-date">When enabled, AVAREN checks for new Oura measurements about every hour. Updates depend on when Oura publishes them.</p>
         </div>
       )}
       {status === 'connected' && (
