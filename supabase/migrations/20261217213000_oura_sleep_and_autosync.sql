@@ -10,7 +10,6 @@ alter table public.oura_daily_summaries
  add constraint oura_sleep_hr_range check (lowest_sleep_hr_bpm is null or lowest_sleep_hr_bpm between 20 and 250);
 alter table public.oura_connections
  add column if not exists last_daily_sync_at timestamptz,
- add column if not exists auto_sync_enabled boolean not null default true,
+ add column if not exists auto_sync_enabled boolean not null default false,
  add column if not exists last_daily_sync_error text;
--- Existing connected athletes opt-in explicitly with a settings toggle later.
-update public.oura_connections set auto_sync_enabled=false where last_daily_sync_at is null;
+-- Existing and future connections remain opt-in, not silently enabled.
