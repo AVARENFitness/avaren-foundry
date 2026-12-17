@@ -133,16 +133,16 @@ Deno.serve(async (request) => {
     }
 
     if (body?.action === 'disconnect') {
-      // Delete the outstanding consent requests first to block late redirects.
-      const { error: pendingError } = await admin.from('oura_oauth_states').delete().eq('user_id', userId)
-      if (pendingError) throw new Error('pending_cleanup_failed')
-      const { data: connection, error: readError } = await admin.from('oura_connections')
-        .select('access_cipher').eq('user_id', userId).maybeSingle()
-      if (readError) throw new Error('disconnect_read_failed')
-      let revokedByOura = !connection
-      if (connection?.access_cipher) {
+      // One DB transaction removes pending callback states and credentials.
+      // This cannot race with a callback and accidentally re-link this user.
+      const { data: accessCipher, error: deleteError } = await admin.rpc(
+        'oura_disconnect_authorization', { p_user_id: userId },
+      )
+      if (deleteError) throw new Error('disconnect_failed')
+      let revokedByOura = !accessCipher
+      if (accessCipher) {
         try {
-          const token = await decryptSecret(connection.access_cipher)
+          const token = await decryptSecret(accessCipher)
           // Oura currently documents this URL form. Never log the URL,
           // request parameters, or token under any circumstances.
           const revokeUrl = new URL(OURA_REVOKE_BASE)
@@ -158,8 +158,6 @@ Deno.serve(async (request) => {
           revokedByOura = false
         }
       }
-      const { error: deleteError } = await admin.from('oura_connections').delete().eq('user_id', userId)
-      if (deleteError) throw new Error('disconnect_failed')
       return respond({ connected: false, revokedByOura, manualOuraRevocationRecommended: !revokedByOura }, 200, origin)
     }
     return respond({ error: 'invalid_action' }, 400, origin)
