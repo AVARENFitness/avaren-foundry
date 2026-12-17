@@ -22,3 +22,8 @@
 .oura-trend-bar-track{height:66px;position:relative;border-radius:6px;background:rgba(213,190,143,.07);display:flex;align-items:flex-end;overflow:hidden}
 .oura-trend-bar-fill{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#d8c294,#937b54)}
 .oura-trend-missing{position:absolute;inset:0;display:grid;place-items:center;color:#7a7976}
+
+.oura-auto-sync{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(211,186,140,.06);border:1px solid rgba(193,170,121,.16)}
+.oura-auto-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:550;color:#e5d5b7}
+.oura-auto-toggle input{width:18px;height:18px;accent-color:#c2a66d}
+.oura-auto-sync .oura-date{margin:7px 0 0}
