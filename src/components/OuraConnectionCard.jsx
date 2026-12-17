@@ -114,7 +114,9 @@ export default function OuraConnectionCard() {
     try {
       await invoke('oura-daily', { action: 'delete_data' })
       setDays([])
-      setSyncMessage('Your imported Oura daily measurements were deleted from AVAREN.')
+      setAutoSync(false)
+      setLastSync(null)
+      setSyncMessage('Your imported Oura data was deleted and automatic syncing was turned off.')
     } catch {
       setSyncMessage('Could not delete imported Oura data. Please try again.')
     } finally {
