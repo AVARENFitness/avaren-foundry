@@ -31,6 +31,7 @@ import AthleteCoachMessagingCard from '../components/AthleteCoachMessagingCard'
 import { useAthleteCoachInvitations } from '../hooks/useAthleteCoachInvitations'
 import AthleteSessionPackageCard from '../components/AthleteSessionPackageCard'
 import AthleteScheduledSessions from '../components/AthleteScheduledSessions'
+import OuraConnectionCard from '../components/OuraConnectionCard'
 import { supabase } from '../lib/supabase'
 import { appUi } from '../lib/appUi'
 import { getAthleteDisplayName } from '../lib/clientDisplayName'
@@ -324,6 +325,7 @@ export default function MoreScreen({
       {activeSection === 'Recovery' && (
         <section className="more-section profile-section-panel">
           <header className="more-section-heading"><span>Recovery</span><small>Prepare and reset</small></header>
+          {import.meta.env.VITE_OURA_CONNECT_ENABLED === 'true' ? <OuraConnectionCard /> : null}
           <div className="more-destination-list">
             <MoreItem icon={Sparkles} title="Morning Movement" description={mobilityTitle} detail={`${mobilityMinutes} min`} onClick={onOpenMobility}/>
             <MoreItem icon={RefreshCcw} title="Daily Reset" description="Recovery based on recent training" onClick={onOpenReset}/>

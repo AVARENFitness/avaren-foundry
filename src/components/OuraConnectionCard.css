@@ -1,0 +1,29 @@
+.oura-connection-card{padding:18px;border:1px solid rgba(193,170,121,.16);border-radius:18px;background:#171b1f;color:#eee8dd}
+.oura-connection-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.oura-connection-card h3{font-size:19px;letter-spacing:-.035em;margin:4px 0 6px}
+.oura-connection-card p,.oura-connection-card small{color:#b5b1a8;line-height:1.5}
+.oura-connection-card button{margin:12px 0;padding:10px 18px;min-height:44px;border:1px solid rgba(193,170,121,.4);border-radius:12px;color:#e8d3a3;background:rgba(193,170,121,.11)}
+.oura-connection-card button:disabled{opacity:.5}
+.oura-status{white-space:nowrap;font-size:11px;color:#c3b38e}
+.oura-connection-card .oura-error{color:#e5aea7}
+
+.oura-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}
+.oura-actions button{margin:0}
+.oura-measurements{border-top:1px solid rgba(193,170,121,.16);padding-top:12px;margin-top:12px}
+.oura-metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 12px}
+.oura-metric-grid>div{padding:12px;border-radius:12px;background:rgba(233,216,181,.045);border:1px solid rgba(193,170,121,.12);display:flex;flex-direction:column;gap:4px}
+.oura-metric-grid strong{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#ead9b6}
+.oura-date{font-size:12px;color:#b7b3a7;line-height:1.5;margin:9px 0}
+
+.oura-trend{margin-top:15px;padding-top:12px;border-top:1px solid rgba(193,170,121,.16)}
+.oura-trend-bars{display:flex;gap:7px;align-items:flex-end;max-width:460px;margin:10px 0}
+.oura-trend-day{flex:1;min-width:0;text-align:center}
+.oura-trend-day small{display:block;font-size:10px;color:#aaa394;letter-spacing:.01em;margin-top:5px}
+.oura-trend-bar-track{height:66px;position:relative;border-radius:6px;background:rgba(213,190,143,.07);display:flex;align-items:flex-end;overflow:hidden}
+.oura-trend-bar-fill{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#d8c294,#937b54)}
+.oura-trend-missing{position:absolute;inset:0;display:grid;place-items:center;color:#7a7976}
+
+.oura-auto-sync{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(211,186,140,.06);border:1px solid rgba(193,170,121,.16)}
+.oura-auto-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:550;color:#e5d5b7}
+.oura-auto-toggle input{width:18px;height:18px;accent-color:#c2a66d}
+.oura-auto-sync .oura-date{margin:7px 0 0}
