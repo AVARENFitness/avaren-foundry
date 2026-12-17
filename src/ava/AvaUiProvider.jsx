@@ -131,6 +131,7 @@ export function AvaUiProvider({
 
   const openAva = useCallback(() => {
     if (!enabled) return
+    setDraftPrompt('')
     setOpen(true)
   }, [enabled])
 
@@ -150,6 +151,7 @@ export function AvaUiProvider({
   }, [])
 
   const dismissAvaSheet = useCallback(() => {
+    setDraftPrompt('')
     setOpen(false)
   }, [])
 
