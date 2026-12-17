@@ -3,7 +3,7 @@ import { decryptSecret, encryptSecret } from '../_shared/ouraCrypto.ts'
 import { validateOuraTokenPayload } from '../_shared/ouraProtocol.js'
 import { OURA_REFRESH_LEASE_MS, shouldRefreshOura, isOuraRefreshLeaseExpired } from '../_shared/ouraRefreshPolicy.js'
 
-const allowed = new Set(['https://avaren-foundry.vercel.app', 'https://avaren-foundry-avarenfitness-projects.vercel.app', 'https://avarenfitness.com'])
+const allowed = new Set(['https://avaren-foundry.vercel.app', 'https://avaren-foundry-avarenfitness-projects.vercel.app', 'https://avarenfitness.com', 'https://avaren-foundry-a4wvg8krr-avarenfitness-projects.vercel.app', 'https://avaren-foundry-git-feat-oura-oaut-6eb6ee-avarenfitness-projects.vercel.app'])
 const cors = (origin: string | null) => ({
   ...(origin && allowed.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
