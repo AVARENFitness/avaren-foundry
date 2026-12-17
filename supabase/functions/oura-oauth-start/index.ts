@@ -29,6 +29,9 @@ Deno.serve(async (request) => {
     const userClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await userClient.auth.getUser(authorization.slice(7))
     if (error || !data.user?.id) return reply({ error: 'unauthorized' }, 401, origin)
+    // Initially restrict OAuth to explicitly configured test athlete(s).
+    const allowedTestUsers = (Deno.env.get('OURA_BETA_USER_IDS') ?? '').split(',').map((id) => id.trim()).filter(Boolean)
+    if (!allowedTestUsers.includes(data.user.id)) return reply({ error: 'beta_access_required' }, 403, origin)
     const state = randomUrlToken()
     const verifier = randomUrlToken(48)
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
