@@ -1,0 +1,8 @@
+.oura-connection-card{padding:18px;border:1px solid rgba(193,170,121,.16);border-radius:18px;background:#171b1f;color:#eee8dd}
+.oura-connection-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.oura-connection-card h3{font-size:19px;letter-spacing:-.035em;margin:4px 0 6px}
+.oura-connection-card p,.oura-connection-card small{color:#b5b1a8;line-height:1.5}
+.oura-connection-card button{margin:12px 0;padding:10px 18px;min-height:44px;border:1px solid rgba(193,170,121,.4);border-radius:12px;color:#e8d3a3;background:rgba(193,170,121,.11)}
+.oura-connection-card button:disabled{opacity:.5}
+.oura-status{white-space:nowrap;font-size:11px;color:#c3b38e}
+.oura-connection-card .oura-error{color:#e5aea7}
