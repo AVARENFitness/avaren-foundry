@@ -76,9 +76,9 @@ connect accounts until the complete flow is reviewed and activated.
 ## Oura registration addresses
 
 - Public app/privacy URL after the legal pages are released:
-  `https://avaren-foundry.vercel.app/privacy/`
+  `https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/avaren-legal/privacy`
 - Public app/terms URL after the legal pages are released:
-  `https://avaren-foundry.vercel.app/terms/`
+  `https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/avaren-legal/terms`
 - Exact registered redirect URI:
   `https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback`
 
@@ -88,3 +88,5 @@ mean Oura sign-in is working. Do not request a real authorization code yet.
 The legal pages should be reviewed against actual operational practices and
 approved before broad client onboarding; no template substitutes for legal
 counsel.
+
+Public legal URLs are served by the `avaren-legal` Supabase Edge Function, because Foundry's `.vercel.app` deployment aliases may be protected by Vercel Authentication. Do not change app-wide deployment protection merely to publish legal documents.
