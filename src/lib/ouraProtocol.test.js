@@ -55,6 +55,13 @@ describe('Oura OAuth protocol', () => {
     expect(validateOuraTokenPayload({ access_token: 'a', refresh_token: 'r', expires_in: 0 })).toBeNull()
     expect(validateOuraTokenPayload({ access_token: 'a', refresh_token: 'r', expires_in: 3600, scope: 'email personal' })).toBeNull()
   })
+  it('accepts Oura provider-prefixed extapi:daily scopes but not unrelated scope suffixes', () => {
+    const payload = { access_token: 'a', refresh_token: 'r', expires_in: 3600 }
+    expect(validateOuraTokenPayload({ ...payload, scope: 'extapi:daily' })).not.toBeNull()
+    expect(validateOuraTokenPayload({ ...payload, scope: 'extapi:personal extapi:daily' })).not.toBeNull()
+    expect(validateOuraTokenPayload({ ...payload, scope: 'someother:daily' })).toBeNull()
+    expect(validateOuraTokenPayload({ ...payload, scope: 'extapi:daily_fake' })).toBeNull()
+  })
   it('accepts optional omitted scope and whitespace-separated daily scope', () => {
     const payload = { access_token: 'a', refresh_token: 'r', expires_in: 3600 }
     expect(validateOuraTokenPayload(payload)).not.toBeNull()
