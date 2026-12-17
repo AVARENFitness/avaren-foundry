@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.112.0'
 import { encryptSecret, pkceChallenge, randomUrlToken, sha256Hex } from '../_shared/ouraCrypto.ts'
+import { buildOuraAuthorizeUrl } from '../_shared/ouraProtocol.js'
 const redirect = 'https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback'
 const origins = new Set(['https://avaren-foundry.vercel.app', 'https://avaren-foundry-avarenfitness-projects.vercel.app', 'https://avarenfitness.com'])
 const cors = (origin: string | null) => ({
@@ -38,16 +39,10 @@ Deno.serve(async (request) => {
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     })
     if (insertError) throw new Error('state_store_failed')
-    const params = new URLSearchParams({
-      response_type: 'code',
-      client_id: clientId,
-      redirect_uri: redirect,
-      scope: 'daily',
-      state,
-      code_challenge: await pkceChallenge(verifier),
-      code_challenge_method: 'S256',
+    const authorizationUrl = buildOuraAuthorizeUrl({
+      clientId, state, challenge: await pkceChallenge(verifier),
     })
-    return reply({ authorizationUrl: `https://cloud.ouraring.com/oauth/authorize?${params.toString()}` }, 200, origin)
+    return reply({ authorizationUrl }, 200, origin)
   } catch (error) {
     console.error('Oura connection initialization unavailable', error instanceof Error ? error.message : 'unknown')
     return reply({ error: 'connection_unavailable' }, 503, origin)
