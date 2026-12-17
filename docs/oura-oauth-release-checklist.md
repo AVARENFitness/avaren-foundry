@@ -1,6 +1,6 @@
 # AVAREN Oura OAuth release checklist
 
-Status: **development branch; OAuth disabled by explicit flag and beta allowlist**. All three OAuth functions have been deployed to Supabase for bundling checks, including the callback. No user can authorize until both flags and the beta allowlist are explicitly configured. The initial credential migration, refresh concurrency fields, and atomic disconnect/complete RPC migration are applied to the existing AVAREN project.
+Status: **development branch; OAuth disabled by explicit flag**. All three OAuth functions have been deployed to Supabase for bundling checks, including the callback. No user can authorize until both flags are explicitly configured. The initial credential migration, refresh concurrency fields, and atomic disconnect/complete RPC migration are applied to the existing AVAREN project.
 
 ## Provider and redirect
 
@@ -22,7 +22,6 @@ Already added by project owner in Supabase Edge Function Secrets:
 
 - `OURA_TOKEN_ENCRYPTION_KEY`: a random 32-byte key encoded in base64. Generate locally using `openssl rand -base64 32` in Terminal. Copy only the output into Supabase Edge Function Secrets; **do not paste the value into ChatGPT, GitHub, or issue reports**.
 - `OURA_OAUTH_ENABLED`: keep absent or set to `false` until all gates pass. Set to `true` only for controlled launch after approval.
-- `OURA_BETA_USER_IDS`: comma-separated Supabase Auth UUIDs of explicitly authorized test athletes. Keep unset while in development; an empty list denies all authorization requests even if OAuth is enabled.
 - `VITE_OURA_CONNECT_ENABLED`: preview-only Vercel build flag for exposing the Recovery settings control. Do not enable in production before QA.
 
 Keep the encryption key stable. Rotating it requires re-encrypting stored tokens or reconnecting affected Oura accounts; don't casually overwrite it.
@@ -57,7 +56,7 @@ Migration: `supabase/migrations/20261217164000_oura_oauth_credentials.sql`.
 6. `oura-oauth-callback` has been deployed with JWT verification disabled, guarded by state validation and disabled-by-default OAuth/beta flags. Verify callback invalid-state rejection at the public endpoint before turning on access.
 7. Test one-time state expiry and replay, denial, bad token, concurrent callbacks, secret absent, disconnect then late callback, provider refusal, key mismatch.
 8. Perform one real-device consent with a designated test account; never use clients as beta testers without opt-in.
-9. Only after explicit authorization for the single test user, set `OURA_BETA_USER_IDS` to their UUID, then enable `OURA_OAUTH_ENABLED=true` server-side and `VITE_OURA_CONNECT_ENABLED=true` on a branch-scoped preview. Do not turn on production-wide flags during the test.
+9. Once security testing is complete, enable `OURA_OAUTH_ENABLED=true` server-side and `VITE_OURA_CONNECT_ENABLED=true` for the branch-scoped preview. Any authenticated athlete with access to the preview can choose to authorize Oura; there is no manual user-ID allowlist. Never assume that no one else can open a shared preview URL.
 10. Before broad client rollout, complete provider revoke and renewal real-account QA, daily sync, deletion/retention policy, monitoring and coach-sharing consent review.
 
 ## Caution
