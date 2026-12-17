@@ -58,6 +58,9 @@ Deno.serve(async (request) => {
       refresh_cipher: await encryptSecret(token.refreshToken),
       token_expires_at: new Date(Date.now() + token.expiresIn * 1000).toISOString(),
       scope: 'daily',
+      refresh_status: 'active',
+      refresh_lease_id: null,
+      refresh_lease_until: null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
     if (saveError) throw new Error('save_connection_failed')
