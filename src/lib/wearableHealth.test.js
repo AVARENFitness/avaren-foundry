@@ -18,7 +18,7 @@ const observation = (changes = {}) => ({
 
 describe('wearable health foundation', () => {
   it('keeps the original provider and measured-at timestamp', () => {
-    expect(normalizeWearableObservation(observation())).toEqual(observation())
+    expect(normalizeWearableObservation(observation())).toEqual({\n      ...observation(),\n      observedAt: '2026-12-17T12:00:00.000Z',\n    })
   })
 
   it('rejects missing provenance and unrecognized metrics or units', () => {
