@@ -1,6 +1,6 @@
 # AVAREN Oura OAuth release checklist
 
-Status: **development branch only**. The existing deployed registration callback remains fail-closed. This PR does not apply its SQL migration or deploy the new authorization functions.
+Status: **development branch; OAuth disabled**. The existing deployed registration callback remains fail-closed. The additive SQL migration was applied to the existing AVAREN Supabase project on December 17, 2026; the authorization functions have not been deployed.
 
 ## Provider and redirect
 
@@ -34,6 +34,7 @@ Migration: `supabase/migrations/20261217164000_oura_oauth_credentials.sql`.
 - RLS enabled and forced. Anonymous and authenticated roles receive no access; only trusted service-role Edge Functions may operate on these tables.
 - Service-role credentials must never be exposed to the frontend.
 - No changes to existing `foundry_state`, session history, or coach tables.
+- Verified both new tables initially contain 0 records. Access controls verified by pg_catalog privilege inspection, but no live two-athlete sign-in penetration test has been conducted.
 - Cleanup of expired/consumed state records should be scheduled before broad rollout.
 
 ## Functions
@@ -49,7 +50,7 @@ Migration: `supabase/migrations/20261217164000_oura_oauth_credentials.sql`.
 1. Run full Vitest, production build, and Vercel preview; inspect the source diff.
 2. Confirm the Oura registered callback URL and expected `daily` scope.
 3. Configure AES key in Supabase without sharing it in messages.
-4. Apply reviewed SQL migration. Inspect RLS and grants, verify cross-athlete access denied. Do not launch if exposed.
+4. Migration applied and catalog privileges inspected: RLS enabled + forced; no anonymous/authenticated table grants; service role granted. Still require actual multi-user authorization tests prior to enabling connections.
 5. Deploy and verify `oura-oauth-start` with JWT verification enabled; deploy `oura-connection` similarly.
 6. Replace the registration-only callback only when schema/key are ready. Public callback must have JWT verification disabled, with its own atomic CSRF/state validation.
 7. Test one-time state expiry and replay, denial, bad token, concurrent callbacks, secret absent, disconnect then late callback, provider refusal, key mismatch.
