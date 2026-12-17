@@ -17,11 +17,15 @@ export default function OuraConnectionCard() {
   const [days, setDays] = useState([])
   const [syncMessage, setSyncMessage] = useState('')
   const [revokeWarning, setRevokeWarning] = useState(false)
+  const [autoSync, setAutoSync] = useState(false)
+  const [lastSync, setLastSync] = useState(null)
 
   const loadHistory = useCallback(async () => {
     try {
       const result = await invoke('oura-daily', { action: 'history' })
       setDays(Array.isArray(result.days) ? result.days : [])
+      if (result.lastSyncedAt) setLastSync(result.lastSyncedAt)
+      if (typeof result.automaticSync === 'boolean') setAutoSync(result.automaticSync)
     } catch {
       setSyncMessage('Daily history is temporarily unavailable.')
     }
@@ -31,6 +35,8 @@ export default function OuraConnectionCard() {
     try {
       const result = await invoke('oura-connection', { action: 'status' })
       setStatus(result.reconnectRequired ? 'reconnect_required' : result.connected ? 'connected' : 'disconnected')
+      if (typeof result.automaticSync === 'boolean') setAutoSync(result.automaticSync)
+      if (result.lastSyncedAt) setLastSync(result.lastSyncedAt)
     } catch {
       setStatus('unavailable')
     }
@@ -69,10 +75,10 @@ export default function OuraConnectionCard() {
     setBusy(true)
     setSyncMessage('')
     try {
-      // The separate refresh endpoint enforces server-side single-use rotation.
-      await invoke('oura-connection', { action: 'refresh' })
+      // Daily sync now handles safe token renewal on the server.
       const result = await invoke('oura-daily', { action: 'sync' })
       setDays(Array.isArray(result.days) ? result.days : [])
+      if (result.lastSyncedAt) setLastSync(result.lastSyncedAt)
       setSyncMessage(result.count
         ? 'Oura daily measurements updated.'
         : 'Oura has no new daily records available yet.')
@@ -83,6 +89,19 @@ export default function OuraConnectionCard() {
       } else {
         setSyncMessage('Oura data could not be updated. Your saved measurements were not changed.')
       }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleAutoSync = async (enabled) => {
+    setBusy(true)
+    setError('')
+    try {
+      const result = await invoke('oura-connection', { action: 'set_auto_sync', enabled })
+      setAutoSync(Boolean(result.automaticSync))
+    } catch {
+      setError('Could not update automatic Oura sync. Please retry.')
     } finally {
       setBusy(false)
     }
@@ -119,6 +138,8 @@ export default function OuraConnectionCard() {
     }
   }
   const latest = days[0]
+  const latestActivity = days.find(day => day.activity_score != null || day.steps != null || day.active_calories != null)
+  const activity = latestActivity || latest
 
   return (
     <section className="oura-connection-card" aria-label="Oura integration">
@@ -134,6 +155,16 @@ export default function OuraConnectionCard() {
       </header>
       {(status === 'disconnected' || status === 'reconnect_required') && (
         <button type="button" disabled={busy} onClick={connect}>Connect Oura securely</button>
+      )}
+      {status === 'connected' && (
+        <div className="oura-auto-sync">
+          <label className="oura-auto-toggle">
+            <input type="checkbox" checked={autoSync} disabled={busy}
+              onChange={event => toggleAutoSync(event.target.checked)} />
+            <span>Automatically sync Oura</span>
+          </label>
+          <p className="oura-date">When enabled, AVAREN checks for new Oura measurements about every three hours. Updates depend on when Oura publishes them.</p>
+        </div>
       )}
       {status === 'connected' && (
         <div className="oura-actions">
@@ -152,9 +183,12 @@ export default function OuraConnectionCard() {
           <div className="oura-metric-grid">
             <div><small>Sleep score</small><strong>{latest.sleep_score == null ? '—' : latest.sleep_score + '/100'}</strong></div>
             <div><small>Readiness score</small><strong>{latest.readiness_score == null ? '—' : latest.readiness_score + '/100'}</strong></div>
-            <div><small>Activity score</small><strong>{latest.activity_score == null ? '—' : latest.activity_score + '/100'}</strong></div>
-            <div><small>Steps</small><strong>{typeof latest.steps === 'number' ? latest.steps.toLocaleString() : '—'}</strong></div>
-            <div><small>Active calories</small><strong>{typeof latest.active_calories === 'number' ? latest.active_calories + ' kcal' : '—'}</strong></div>
+            <div><small>Activity score{activity?.day !== latest.day ? ' · ' + activity?.day : ''}</small><strong>{activity?.activity_score == null ? '—' : activity.activity_score + '/100'}</strong></div>
+            <div><small>Steps{activity?.day !== latest.day ? ' · ' + activity?.day : ''}</small><strong>{typeof activity?.steps === 'number' ? activity.steps.toLocaleString() : '—'}</strong></div>
+            <div><small>Active calories{activity?.day !== latest.day ? ' · ' + activity?.day : ''}</small><strong>{typeof activity?.active_calories === 'number' ? activity.active_calories + ' kcal' : '—'}</strong></div>
+            <div><small>Sleep duration</small><strong>{typeof latest.sleep_duration_minutes === 'number' ? `${Math.floor(latest.sleep_duration_minutes / 60)}h ${latest.sleep_duration_minutes % 60}m` : '—'}</strong></div>
+            <div><small>Nighttime HRV</small><strong>{latest.average_hrv_ms == null ? '—' : `${latest.average_hrv_ms} ms`}</strong></div>
+            <div><small>Lowest sleep heart rate</small><strong>{latest.lowest_sleep_hr_bpm == null ? '—' : `${latest.lowest_sleep_hr_bpm} bpm`}</strong></div>
           </div>
         </div>
       ) : null}
@@ -177,7 +211,9 @@ export default function OuraConnectionCard() {
         </div>
       ) : null}
       {status === 'connected' && !latest ? <p className="oura-date">No daily measurements imported yet. Select Sync Oura data.</p> : null}
-      <small>Source: Oura. Measurements are imported only when requested and are not automatically shared with coaches. Disconnecting retains previously imported measurements until you choose Delete Oura data.</small>
+      {lastSync ? <p className="oura-date">Last successful sync: {new Date(lastSync).toLocaleString()}</p> : null}
+      {latest?.activity_score == null ? <p className="oura-date">Today's activity may still be processing in Oura. Earlier measurements are labeled with their date.</p> : null}
+      <small>Source: Oura. Automatic updates require your opt-in. Coach sharing and AVA recommendations are not enabled. Disconnecting retains imported data until you choose Delete Oura data.</small>
       {status === 'reconnect_required' && <p className="oura-error">Reconnect Oura to continue importing data.</p>}
       {syncMessage && <p role="status" className="oura-date">{syncMessage}</p>}
       {revokeWarning && <p role="status">AVAREN disconnected Oura. Review connected apps in Oura to verify provider-side revocation.</p>}
