@@ -50,7 +50,7 @@ export const validateOuraTokenPayload = (token) => {
   }
   // Oura may omit a scope field in some server-side token replies.
   // When present, it must include the permission our app actually requires.
-  if (typeof token.scope === 'string' && !token.scope.split(/\\s+/).includes('daily')) {
+  if (typeof token.scope === 'string' && !token.scope.split(/\s+/).includes('daily')) {
     return null
   }
   return {
