@@ -39,6 +39,8 @@ Deno.serve(async (request) => {
       .select('user_id, verifier_cipher')
       .maybeSingle()
     if (consumeError || !pending) return render('Connection expired', 'This request has expired or was already used. Try connecting from AVAREN again.', 400)
+    const allowedTestUsers = (Deno.env.get('OURA_BETA_USER_IDS') ?? '').split(',').map((id) => id.trim()).filter(Boolean)
+    if (!allowedTestUsers.includes(pending.user_id)) throw new Error('beta_access_required')
     const verifier = await decryptSecret(pending.verifier_cipher)
     const response = await fetch('https://api.ouraring.com/oauth/token', {
       method: 'POST',
