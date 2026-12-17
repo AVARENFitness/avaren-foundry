@@ -1,8 +1,9 @@
 # AVAREN wearable health integration — foundation
 
-Status: **design and pure-data foundation only**. No provider credentials,
-OAuth callback, HealthKit entitlement, database schema or automatic sync is
-enabled by this increment.
+Status: **design and pure-data foundation only**. No provider credentials, token-exchanging OAuth callback, HealthKit entitlement,
+database schema or automatic sync is enabled by this increment. A public Oura
+redirect registration endpoint is deployed fail-closed (HTTP 503) and cannot
+connect accounts until the complete flow is reviewed and activated.
 
 ## Product contract
 
@@ -71,3 +72,19 @@ enabled by this increment.
 - https://cloud.ouraring.com/v2/docs
 - https://developer.apple.com/documentation/xcode/configuring-healthkit-access
 - https://supabase.com/docs/guides/database/postgres/row-level-security
+
+## Oura registration addresses
+
+- Public app/privacy URL after the legal pages are released:
+  `https://avaren-foundry.vercel.app/privacy/`
+- Public app/terms URL after the legal pages are released:
+  `https://avaren-foundry.vercel.app/terms/`
+- Exact registered redirect URI:
+  `https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback`
+
+The callback is a *registration-only, fail-closed* function until the next
+security-reviewed OAuth release. A successful function deployment does not
+mean Oura sign-in is working. Do not request a real authorization code yet.
+The legal pages should be reviewed against actual operational practices and
+approved before broad client onboarding; no template substitutes for legal
+counsel.
