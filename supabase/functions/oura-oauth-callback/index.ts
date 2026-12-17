@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.112.0'
 import { decryptSecret, encryptSecret, sha256Hex } from '../_shared/ouraCrypto.ts'
+import { parseOuraCallback, validateOuraTokenPayload } from '../_shared/ouraProtocol.js'
 const redirect = 'https://mrvxhyzmbaolurxiklgo.supabase.co/functions/v1/oura-oauth-callback'
 const headers = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -13,13 +14,14 @@ const render = (title: string, detail: string, status: number) =>
   new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | AVAREN</title><style>body{background:#0c1013;color:#ece8de;font:16px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;margin:0}main{max-width:520px;padding:32px}h1{letter-spacing:-.035em}p{color:#c9c6bb}a{color:#d5ba85}</style></head><body><main><h1>${title}</h1><p>${detail}</p><a href="https://avaren-foundry.vercel.app">Return to AVAREN</a></main></body></html>`, { status, headers })
 Deno.serve(async (request) => {
   if (request.method !== 'GET') return new Response('', { status: 405, headers: { Allow: 'GET', 'Cache-Control': 'no-store' } })
-  const params = new URL(request.url).searchParams
-  if (params.has('error')) return render('Connection cancelled', 'Oura access was not granted. No new connection was saved.', 200)
-  const state = params.get('state')
-  const code = params.get('code')
-  if (!state || !code || state.length > 256 || code.length > 4096) {
+  const callback = parseOuraCallback(request.url)
+  if (callback.kind === 'denied') {
+    return render('Connection cancelled', 'Oura access was not granted. No new connection was saved.', 200)
+  }
+  if (callback.kind !== 'code') {
     return render('Connection not completed', 'The authorization request was incomplete. Start again from AVAREN.', 400)
   }
+  const { state, code } = callback
   try {
     if (Deno.env.get('OURA_OAUTH_ENABLED') !== 'true') throw new Error('oauth_not_enabled')
     const url = Deno.env.get('SUPABASE_URL')
@@ -48,20 +50,13 @@ Deno.serve(async (request) => {
       signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) throw new Error('provider_exchange_failed')
-    const token = await response.json()
-    if (typeof token.access_token !== 'string' || !token.access_token ||
-        typeof token.refresh_token !== 'string' || !token.refresh_token ||
-        !Number.isFinite(Number(token.expires_in)) || Number(token.expires_in) <= 0) {
-      throw new Error('invalid_provider_response')
-    }
-    if (typeof token.scope === 'string' && !token.scope.split(/\s+/).includes('daily')) {
-      throw new Error('required_daily_scope_not_granted')
-    }
+    const token = validateOuraTokenPayload(await response.json())
+    if (!token) throw new Error('invalid_provider_response')
     const { error: saveError } = await admin.from('oura_connections').upsert({
       user_id: pending.user_id,
-      access_cipher: await encryptSecret(token.access_token),
-      refresh_cipher: await encryptSecret(token.refresh_token),
-      token_expires_at: new Date(Date.now() + Number(token.expires_in) * 1000).toISOString(),
+      access_cipher: await encryptSecret(token.accessToken),
+      refresh_cipher: await encryptSecret(token.refreshToken),
+      token_expires_at: new Date(Date.now() + token.expiresIn * 1000).toISOString(),
       scope: 'daily',
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' })
