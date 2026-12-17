@@ -155,6 +155,24 @@ export default function OuraConnectionCard() {
           </div>
         </div>
       ) : null}
+      {status === 'connected' && days.length > 1 ? (
+        <div className="oura-trend" aria-label="Recent Oura readiness trend">
+          <p className="oura-date">Oura readiness trend · most recent 7 days</p>
+          <div className="oura-trend-bars">
+            {[...days].slice(0, 7).reverse().map(day => (
+              <div className="oura-trend-day" key={day.day} title={day.day}>
+                <div className="oura-trend-bar-track">
+                  {typeof day.readiness_score === 'number' ?
+                    <div className="oura-trend-bar-fill" style={{ height: `${day.readiness_score}%` }} /> :
+                    <span className="oura-trend-missing">—</span>}
+                </div>
+                <small>{day.day.slice(5)}</small>
+              </div>
+            ))}
+          </div>
+          <p className="oura-date">A trend in Oura's score—not an AVAREN training recommendation.</p>
+        </div>
+      ) : null}
       {status === 'connected' && !latest ? <p className="oura-date">No daily measurements imported yet. Select Sync Oura data.</p> : null}
       <small>Source: Oura. Daily measurements sync only when requested; they are not shared with coaches or used to overwrite workouts.</small>
       {status === 'reconnect_required' && <p className="oura-error">Reconnect Oura to continue importing data.</p>}
