@@ -6,19 +6,27 @@ import './OuraConnectionCard.css'
 const invoke = async (name, body) => {
   if (!supabase) throw new Error('Sign in to connect Oura.')
   const { data, error } = await supabase.functions.invoke(name, { body })
-  if (error || data?.error) throw new Error('Oura connection is currently unavailable.')
+  if (error || data?.error) throw new Error(data?.error || 'oura_unavailable')
   return data
 }
 
-/**
- * OAuth stays disabled until private-schema security, server credentials and
- * callback replay tests pass. No simulated connected state.
- */
 export default function OuraConnectionCard() {
   const [status, setStatus] = useState('loading')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [days, setDays] = useState([])
+  const [syncMessage, setSyncMessage] = useState('')
   const [revokeWarning, setRevokeWarning] = useState(false)
+
+  const loadHistory = useCallback(async () => {
+    try {
+      const result = await invoke('oura-daily', { action: 'history' })
+      setDays(Array.isArray(result.days) ? result.days : [])
+    } catch {
+      setSyncMessage('Daily history is temporarily unavailable.')
+    }
+  }, [])
+
   const refresh = useCallback(async () => {
     try {
       const result = await invoke('oura-connection', { action: 'status' })
@@ -41,50 +49,102 @@ export default function OuraConnectionCard() {
     }
   }, [refresh])
 
+  useEffect(() => { if (status === 'connected') loadHistory() }, [status, loadHistory])
+
   const connect = async () => {
     setBusy(true)
     setError('')
     try {
       const result = await invoke('oura-oauth-start', {})
       const trustedUrl = trustedOuraAuthorizationUrl(result.authorizationUrl)
-      if (!trustedUrl) throw new Error('Unexpected authorization URL.')
+      if (!trustedUrl) throw new Error('invalid_authorization_url')
       window.location.assign(trustedUrl)
     } catch {
-      setError('Could not begin the secure Oura connection. Try again later.')
+      setError('Could not start the Oura connection.')
       setBusy(false)
     }
   }
+
+  const syncDaily = async () => {
+    setBusy(true)
+    setSyncMessage('')
+    try {
+      // The separate refresh endpoint enforces server-side single-use rotation.
+      await invoke('oura-connection', { action: 'refresh' })
+      const result = await invoke('oura-daily', { action: 'sync' })
+      setDays(Array.isArray(result.days) ? result.days : [])
+      setSyncMessage(result.count
+        ? 'Oura daily measurements updated.'
+        : 'Oura has no new daily records available yet.')
+    } catch (issue) {
+      if (issue?.message === 'reconnect_required') {
+        setStatus('reconnect_required')
+        setSyncMessage('Oura authorization expired. Reconnect to continue.')
+      } else {
+        setSyncMessage('Oura data could not be updated. Your saved measurements were not changed.')
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const disconnect = async () => {
-    if (!window.confirm('Disconnect Oura from AVAREN? This removes AVAREN’s saved connection. You can also revoke access from your Oura account.')) return
+    if (!window.confirm('Disconnect Oura from AVAREN? Stored Oura measurements will remain until deleted separately.')) return
     setBusy(true)
     setError('')
     try {
       const result = await invoke('oura-connection', { action: 'disconnect' })
       setRevokeWarning(Boolean(result.manualOuraRevocationRecommended))
       setStatus('disconnected')
+      setDays([])
     } catch {
       setError('Could not disconnect Oura. Please try again.')
     } finally {
       setBusy(false)
     }
   }
+  const latest = days[0]
+
   return (
     <section className="oura-connection-card" aria-label="Oura integration">
       <header>
         <div>
           <span className="eyebrow">OPTIONAL WEARABLE</span>
           <h3>Oura Ring</h3>
-          <p>Connect daily sleep, recovery, and activity summaries. Your training check-ins remain separate.</p>
+          <p>See your Oura daily sleep, activity, and readiness measurements alongside training—not in place of your AVAREN check-in.</p>
         </div>
-        <span className="oura-status">{status === 'connected' ? 'Connected' : status === 'reconnect_required' ? 'Reconnect required' : status === 'disconnected' ? 'Not connected' : status === 'loading' ? 'Checking…' : 'Unavailable'}</span>
+        <span className="oura-status">
+          {status === 'connected' ? 'Connected' : status === 'reconnect_required' ? 'Reconnect required' : status === 'disconnected' ? 'Not connected' : status === 'loading' ? 'Checking…' : 'Unavailable'}
+        </span>
       </header>
-      {(status === 'disconnected' || status === 'reconnect_required') ? <button type="button" disabled={busy} onClick={connect}>Connect Oura securely</button> : null}
-      {status === 'connected' ? <button type="button" disabled={busy} onClick={disconnect}>Disconnect Oura</button> : null}
-      {status === 'unavailable' ? <button type="button" disabled={busy} onClick={refresh}>Retry</button> : null}
-      <small>Oura authorization is optional. Account linking does not yet enable daily data syncing or coach sharing.</small>
-      {status === 'reconnect_required' ? <p className="oura-error">Oura authorization needs to be renewed before new data can be imported.</p> : null}
-      {revokeWarning ? <p role="status">AVAREN removed your connection. To ensure Oura also revokes access, review connected apps in your Oura account.</p> : null}
-      {error ? <p role="alert" className="oura-error">{error}</p> : null}
+      {(status === 'disconnected' || status === 'reconnect_required') && (
+        <button type="button" disabled={busy} onClick={connect}>Connect Oura securely</button>
+      )}
+      {status === 'connected' && (
+        <div className="oura-actions">
+          <button type="button" disabled={busy} onClick={syncDaily}>{busy ? 'Working…' : 'Sync Oura data'}</button>
+          <button type="button" disabled={busy} onClick={disconnect}>Disconnect</button>
+        </div>
+      )}
+      {status === 'unavailable' && <button type="button" disabled={busy} onClick={refresh}>Retry</button>}
+      {status === 'connected' && latest ? (
+        <div className="oura-measurements" aria-label="Oura daily measurements">
+          <p className="oura-date">Latest available Oura day: {latest.day}</p>
+          <div className="oura-metric-grid">
+            <div><small>Sleep score</small><strong>{latest.sleep_score == null ? '—' : latest.sleep_score + '/100'}</strong></div>
+            <div><small>Readiness score</small><strong>{latest.readiness_score == null ? '—' : latest.readiness_score + '/100'}</strong></div>
+            <div><small>Activity score</small><strong>{latest.activity_score == null ? '—' : latest.activity_score + '/100'}</strong></div>
+            <div><small>Steps</small><strong>{typeof latest.steps === 'number' ? latest.steps.toLocaleString() : '—'}</strong></div>
+            <div><small>Active calories</small><strong>{typeof latest.active_calories === 'number' ? latest.active_calories + ' kcal' : '—'}</strong></div>
+          </div>
+        </div>
+      ) : null}
+      {status === 'connected' && !latest ? <p className="oura-date">No daily measurements imported yet. Select Sync Oura data.</p> : null}
+      <small>Source: Oura. Daily measurements sync only when requested; they are not shared with coaches or used to overwrite workouts.</small>
+      {status === 'reconnect_required' && <p className="oura-error">Reconnect Oura to continue importing data.</p>}
+      {syncMessage && <p role="status" className="oura-date">{syncMessage}</p>}
+      {revokeWarning && <p role="status">AVAREN disconnected Oura. Review connected apps in Oura to verify provider-side revocation.</p>}
+      {error && <p role="alert" className="oura-error">{error}</p>}
     </section>
   )
 }
