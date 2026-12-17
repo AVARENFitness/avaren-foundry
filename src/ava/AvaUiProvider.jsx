@@ -30,6 +30,7 @@ export function AvaUiProvider({
   athleteId = null,
 }) {
   const [open, setOpen] = useState(false)
+  const [draftPrompt, setDraftPrompt] = useState('')
   const [assignments, setAssignments] = useState([])
   const [structuredGoal, setStructuredGoal] = useState(null)
   const sessionRef = useRef(createAvaSession())
@@ -133,7 +134,14 @@ export function AvaUiProvider({
     setOpen(true)
   }, [enabled])
 
+  const openAvaWithPrompt = useCallback((prompt) => {
+    if (!enabled || role === 'coach' || typeof prompt !== 'string') return
+    setDraftPrompt(prompt.slice(0, 800))
+    setOpen(true)
+  }, [enabled, role])
+
   const closeAva = useCallback(() => {
+    setDraftPrompt('')
     setOpen(false)
     const preservedCoachContext = preserveCoachSessionContext(sessionRef.current)
     const nextSession = createAvaSession()
@@ -161,12 +169,13 @@ export function AvaUiProvider({
   const value = useMemo(
     () => ({
       openAva,
+      openAvaWithPrompt,
       closeAva,
       dismissAvaSheet,
       isOpen: open && enabled,
       packet,
     }),
-    [closeAva, dismissAvaSheet, enabled, open, openAva, packet],
+    [closeAva, dismissAvaSheet, enabled, open, openAva, openAvaWithPrompt, packet],
   )
 
   return (
@@ -177,6 +186,7 @@ export function AvaUiProvider({
       )}
       <AvaSheet
         open={open && enabled}
+        initialPrompt={draftPrompt}
         onClose={closeAva}
         onDismissAfterNavigation={dismissAvaSheet}
         nutrition={nutrition}
