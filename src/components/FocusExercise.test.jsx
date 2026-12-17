@@ -76,3 +76,47 @@ describe('FocusExercise gesture safety', () => {
     expect(onPrevious).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Quick Set Logging historical suggestions', () => {
+  const previous = {
+    id: 'previous',
+    exercise: 'Bench Press',
+    type: 'Working',
+    weight: 165,
+    reps: 8,
+    loadType: 'external',
+    weightBasis: 'total',
+    done: true,
+  }
+
+  it('applies the matching previous-session set without completing the current set', () => {
+    const onSetChange = vi.fn()
+    renderFocusExercise({ previousSets: [previous], onSetChange })
+    fireEvent.click(screen.getByRole('button', { name: /use last session/i }))
+    expect(onSetChange).toHaveBeenCalledWith(0, 'weight', 165)
+    expect(onSetChange).toHaveBeenCalledWith(0, 'reps', 8)
+    expect(onSetChange).not.toHaveBeenCalledWith(0, 'done', true)
+  })
+
+  it('does not suggest a total-load set for a per-hand dumbbell entry', () => {
+    renderFocusExercise({
+      previousSets: [previous],
+      exercise: {
+        ...baseExercise,
+        sets: [{ ...baseExercise.sets[0], weightBasis: 'per_hand' }],
+      },
+    })
+    expect(screen.queryByRole('button', { name: /use last session/i })).toBeNull()
+  })
+
+  it('never offers a historical shortcut on an already completed set', () => {
+    renderFocusExercise({
+      previousSets: [previous],
+      exercise: {
+        ...baseExercise,
+        sets: [{ ...baseExercise.sets[0], weight: 175, reps: 8, done: true }],
+      },
+    })
+    expect(screen.queryByRole('button', { name: /use last session/i })).toBeNull()
+  })
+})
