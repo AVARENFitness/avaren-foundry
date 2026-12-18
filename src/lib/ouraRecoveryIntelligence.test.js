@@ -33,6 +33,15 @@ describe('Oura Recovery Intelligence safeguards',()=>{
   expect(view.evidence.join(' ')).toContain('self-reported')
   expect(view.guidance).not.toMatch(/reduce to|skip workout/i)
  })
+ it('does not compare against sparse readings from prior months',()=>{
+  const distant=[
+   {day:'2026-12-18',readiness_score:69},
+   {day:'2026-12-01',readiness_score:80},
+   {day:'2026-11-25',readiness_score:75},
+   {day:'2026-11-20',readiness_score:82},
+  ]
+  expect(summarizeOuraReadinessTrend(distant,now).state).toBe('baseline_building')
+ })
  it('never invents unreported check-ins or training history',()=>{
   const view=buildOuraRecoveryView(history,null,now)
   expect(view.selfReport).toBeNull()
