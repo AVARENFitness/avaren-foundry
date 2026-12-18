@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { trustedOuraAuthorizationUrl } from '../lib/ouraAuthUi'
 import { buildOuraAvaPrompt } from '../lib/ouraAvaPrompt'
+import { buildOuraRecoveryView } from '../lib/ouraRecoveryIntelligence'
 import { AvaUiContext } from '../ava/avaUiReactContext'
 import './OuraConnectionCard.css'
 
@@ -145,7 +146,8 @@ export default function OuraConnectionCard() {
   const latest = days[0]
   const latestActivity = days.find(day => day.activity_score != null || day.steps != null || day.active_calories != null)
   const activity = latestActivity || latest
-  const avaPrompt = buildOuraAvaPrompt(latest)
+  const recoveryView = buildOuraRecoveryView(days, avaUi?.packet)
+  const avaPrompt = recoveryView.trend.state !== 'stale' ? buildOuraAvaPrompt(latest, recoveryView) : ''
 
   return (
     <section className="oura-connection-card" aria-label="Oura integration">
@@ -188,7 +190,7 @@ export default function OuraConnectionCard() {
           Review Oura recovery with AVA
         </button>
       ) : null}
-      <p className="oura-date">AVA opens with a draft you can review. Nothing is shared with AVA until you press Send.</p>
+      {avaPrompt ? <p className="oura-date">AVA opens with a reviewable draft. No wearable measurements are sent until you press Send.</p> : null}
       {status === 'unavailable' && <button type="button" disabled={busy} onClick={refresh}>Retry</button>}
       {latest ? (
         <div className="oura-measurements" aria-label="Oura daily measurements">
@@ -203,6 +205,27 @@ export default function OuraConnectionCard() {
             <div><small>Nighttime HRV</small><strong>{latest.average_hrv_ms == null ? '—' : `${latest.average_hrv_ms} ms`}</strong></div>
             <div><small>Lowest sleep heart rate</small><strong>{latest.lowest_sleep_hr_bpm == null ? '—' : `${latest.lowest_sleep_hr_bpm} bpm`}</strong></div>
           </div>
+        </div>
+      ) : null}
+      {status === 'connected' && latest ? (
+        <div className="oura-intelligence" aria-label="AVA recovery evidence">
+          <div className="oura-intelligence-header">
+            <span className="eyebrow">RECOVERY EVIDENCE</span>
+            <span className="oura-date">Read only</span>
+          </div>
+          <p className="oura-intelligence-headline">{recoveryView.trend.headline}</p>
+          <p className="oura-date">{recoveryView.trend.detail}</p>
+          {recoveryView.selfReport ? (
+            <p className="oura-date">AVAREN check-in: {recoveryView.selfReport.score}/100, self-reported.
+              This is separate from Oura's readiness score.</p>
+          ) : (
+            <p className="oura-date">No completed AVAREN readiness check-in available for this comparison.</p>
+          )}
+          {recoveryView.trainingWeek != null ? (
+            <p className="oura-date">AVAREN workouts logged in the past seven days: {recoveryView.trainingWeek}.</p>
+          ) : null}
+          <p className="oura-date">{recoveryView.sourceNote}</p>
+          <p className="oura-date">Informational only. AVA will not change your training plan from these values.</p>
         </div>
       ) : null}
       {days.length > 1 ? (
@@ -225,8 +248,8 @@ export default function OuraConnectionCard() {
       ) : null}
       {status === 'connected' && !latest ? <p className="oura-date">No daily measurements imported yet. Select Sync Oura data.</p> : null}
       {lastSync ? <p className="oura-date">Last successful sync: {new Date(lastSync).toLocaleString()}</p> : null}
-      {latest?.activity_score == null ? <p className="oura-date">Today's activity may still be processing in Oura. Earlier measurements are labeled with their date.</p> : null}
-      <small>Source: Oura. Automatic updates require your opt-in. Coach sharing and AVA recommendations are not enabled. Disconnecting retains imported data until you choose Delete Oura data.</small>
+      {latest && latest.activity_score == null ? <p className="oura-date">Activity for {latest.day} is not yet available from Oura. Earlier measurements are labeled with their date.</p> : null}
+      <small>Source: Oura. Automatic syncing requires opt-in. AVA review is optional and never changes training automatically. Coach sharing is disabled. Disconnecting retains imported data until you select Delete Oura data.</small>
       {status === 'reconnect_required' && <p className="oura-error">Reconnect Oura to continue importing data.</p>}
       {syncMessage && <p role="status" className="oura-date">{syncMessage}</p>}
       {revokeWarning && <p role="status">AVAREN disconnected Oura. Review connected apps in Oura to verify provider-side revocation.</p>}
