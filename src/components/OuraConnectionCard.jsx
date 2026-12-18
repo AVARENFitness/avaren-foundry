@@ -184,7 +184,7 @@ export default function OuraConnectionCard() {
       {(status !== 'connected' && days.length > 0) ? (
         <button type="button" disabled={busy} onClick={deleteHistory}>Delete saved Oura data</button>
       ) : null}
-      {avaPrompt && avaUi?.openAvaWithPrompt ? (
+      {avaPrompt && avaUi?.canReviewWearables && avaUi?.openAvaWithPrompt ? (
         <button type="button" disabled={busy}
           onClick={() => avaUi.openAvaWithPrompt(avaPrompt)}>
           Review Oura recovery with AVA
