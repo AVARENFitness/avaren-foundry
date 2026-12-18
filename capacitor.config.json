@@ -1,0 +1,9 @@
+{
+  "appId": "com.avarenfitness.foundry",
+  "appName": "AVAREN",
+  "webDir": "dist",
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor"
+  }
+}
