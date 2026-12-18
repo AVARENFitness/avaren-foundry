@@ -172,12 +172,13 @@ export function AvaUiProvider({
     () => ({
       openAva,
       openAvaWithPrompt,
+      canReviewWearables: enabled && role !== 'coach',
       closeAva,
       dismissAvaSheet,
       isOpen: open && enabled,
       packet,
     }),
-    [closeAva, dismissAvaSheet, enabled, open, openAva, openAvaWithPrompt, packet],
+    [closeAva, dismissAvaSheet, enabled, open, openAva, openAvaWithPrompt, packet, role],
   )
 
   return (
