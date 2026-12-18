@@ -44,9 +44,12 @@ export function summarizeOuraReadinessTrend(rows, now = new Date()) {
   if (daysOld < -1 || daysOld > 2) {
     return { state:'stale', headline:'Oura readiness has not updated recently', detail:'The latest available Oura readiness report is from ' + recent.day + '.', day:recent.day }
   }
-  const previous = measured.slice(1, 4)
+  // Exclude scattered historical values; a trend must use recent days.
+  const previous = measured.slice(1).filter(row =>
+    daysBetween(row.day, recent.day) >= 1 && daysBetween(row.day, recent.day) <= 7
+  ).slice(0, 3)
   if (previous.length < 3) {
-    return { state:'baseline_building', headline:'Building your Oura trend', detail:'At least three earlier Oura readiness days are needed before showing a meaningful comparison.', day:recent.day }
+    return { state:'baseline_building', headline:'Building your Oura trend', detail:'At least three recent Oura readiness days within the previous week are needed before showing a meaningful comparison.', day:recent.day }
   }
   const average = previous.reduce((total, row) => total + row.readiness_score, 0) / previous.length
   const change = Math.round(recent.readiness_score - average)
