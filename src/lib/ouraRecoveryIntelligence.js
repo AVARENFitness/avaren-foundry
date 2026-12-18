@@ -20,7 +20,8 @@ const allowedDays = (rows) => {
     if (!row || !isoDate(row.day)) continue
     // First copy is already sorted newest-first by the authenticated server,
     // but sort here so our UI does not depend on response ordering.
-    if (!byDay.has(row.day)) byDay.set(row.day, row)
+    const previous = byDay.get(row.day)
+    if (!previous || (!score(previous.readiness_score) && score(row.readiness_score))) byDay.set(row.day, row)
   }
   return [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14)
 }
