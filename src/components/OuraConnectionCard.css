@@ -27,3 +27,9 @@
 .oura-auto-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:550;color:#e5d5b7}
 .oura-auto-toggle input{width:18px;height:18px;accent-color:#c2a66d}
 .oura-auto-sync .oura-date{margin:7px 0 0}
+
+.oura-intelligence{margin:14px 0;padding:14px 15px;border:1px solid rgba(193,170,121,.19);border-radius:14px;background:rgba(212,188,142,.045)}
+.oura-intelligence-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.oura-intelligence-header .oura-date{margin:0}
+.oura-intelligence-headline{color:#e8dabd;font-size:15px;line-height:1.45;font-weight:650;margin:8px 0 4px}
+.oura-intelligence .oura-date{margin:6px 0;line-height:1.55}
